@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/lib/env";
+import { after } from "next/server";
 import { sendMail } from "@/lib/mailer";
 import { signupAllowed } from "@/lib/signup";
 import { hit } from "@/server/rate-limit";
@@ -20,6 +21,19 @@ const EMAIL_LIMITS: Record<string, { name: string; max: number; windowSeconds: n
   "/request-password-reset": { name: "reset", max: 3, windowSeconds: 60 * 60 },
   "/send-verification-email": { name: "verify", max: 3, windowSeconds: 60 * 60 },
 };
+
+/**
+ * Sends once the response has gone out, so response time does not reveal whether an address has an account.
+ * after() keeps a serverless function alive until the send finishes; outside a request (seed scripts) it throws.
+ */
+function deliver(kind: string, mail: Parameters<typeof sendMail>[0]) {
+  const send = () => sendMail(mail).catch((e) => console.error(`${kind} email failed:`, e instanceof Error ? e.message : "unknown error"));
+  try {
+    after(send);
+  } catch {
+    void send();
+  }
+}
 
 export const auth = betterAuth({
   appName: "Ispentit",
@@ -40,12 +54,11 @@ export const auth = betterAuth({
       await db.delete(schema.passkey).where(eq(schema.passkey.userId, user.id));
     },
     sendResetPassword: async ({ user, url }) => {
-      // Not awaited so response time does not reveal whether the email exists.
-      void sendMail({
+      deliver("password reset", {
         to: user.email,
         subject: "Reset your Ispentit password",
         text: `Use this link within one hour to reset your password:\n${url}\n\nResetting your password also removes your passkeys; you can add them again in Settings.\n\nIf you did not ask for this, ignore this email.`,
-      }).catch(() => console.error("password reset email failed"));
+      });
     },
   },
 
@@ -54,11 +67,11 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60,
     sendVerificationEmail: async ({ user, url }) => {
-      void sendMail({
+      deliver("verification", {
         to: user.email,
         subject: "Verify your Ispentit email",
         text: `Confirm your email within one hour:\n${url}`,
-      }).catch(() => console.error("verification email failed"));
+      });
     },
   },
 
