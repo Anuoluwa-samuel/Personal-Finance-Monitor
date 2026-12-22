@@ -25,6 +25,10 @@ export default function PrivacyPage() {
             <strong>Records you enter:</strong> transactions (amount, date, description, category, optional notes and account), categories, budgets, savings goals and
             contributions, accounts and opening balances, and recurring rules. Amounts and descriptions are exactly what you type; we do not read them from your bank.
           </li>
+          <li>
+            <strong>Passkeys (if you add one):</strong> the public key, a credential identifier, the name you give it, the type of device and when it was added. The private
+            key and your fingerprint or face never reach us; they stay with your device or passkey provider.
+          </li>
           <li><strong>Preferences:</strong> your timezone, theme and currency.</li>
           <li>
             <strong>Sign-in and security data:</strong> for each active session, a session token, when it was created and last used, your IP address and your browser’s
@@ -101,7 +105,7 @@ export default function PrivacyPage() {
           <li><strong>See and export:</strong> everything you entered is visible in the app, and you can export your transactions as CSV at any time.</li>
           <li><strong>Correct:</strong> edit or delete any record, category, budget, goal, account or rule yourself.</li>
           <li><strong>Delete:</strong> delete your whole account from Settings. Export first if you want a copy; deletion cannot be undone.</li>
-          <li><strong>Control sessions:</strong> sign out of other devices from Settings, or change your password, which signs other devices out.</li>
+          <li><strong>Control sessions:</strong> sign out of other devices from Settings, or change your password, which signs other devices out. Passkeys can be removed there too, and resetting a forgotten password removes all of them.</li>
         </ul>
         <p>
           Depending on where you live you may have additional rights, such as asking what we hold about you, objecting to processing, or complaining to a data-protection

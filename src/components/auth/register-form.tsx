@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { PasswordInput } from "@/components/auth/password-input";
 import { authClient } from "@/lib/auth-client";
 import { buttonClass, Field, FormMessage } from "@/components/ui/field";
 
@@ -48,20 +49,11 @@ export function RegisterForm() {
       {error ? <FormMessage kind="error">{error}</FormMessage> : null}
       <Field label="Name" id="name" autoComplete="name" required maxLength={80} />
       <Field label="Email" id="email" type="email" autoComplete="email" required />
-      <Field
-        label="Password"
-        id="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={10}
-        maxLength={128}
-        hint="At least 10 characters."
-      />
+      <PasswordInput label="Password" id="password" autoComplete="new-password" required minLength={10} maxLength={128} hint="At least 10 characters." />
       <button type="submit" disabled={pending} className={`${buttonClass} w-full`}>
         {pending ? "Creating account…" : "Create account"}
       </button>
-      <p className="text-sm text-muted">
+      <p className="text-center text-sm text-muted">
         By creating an account you agree to the{" "}
         <Link href="/terms" className="underline">Terms of Service</Link> and the{" "}
         <Link href="/privacy" className="underline">Privacy Policy</Link>.

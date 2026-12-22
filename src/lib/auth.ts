@@ -1,8 +1,10 @@
 import "server-only";
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/lib/env";
@@ -32,12 +34,16 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
+    // A reset is how someone takes an account back, so a passkey an intruder added must not survive it.
+    onPasswordReset: async ({ user }) => {
+      await db.delete(schema.passkey).where(eq(schema.passkey.userId, user.id));
+    },
     sendResetPassword: async ({ user, url }) => {
       // Not awaited so response time does not reveal whether the email exists.
       void sendMail({
         to: user.email,
         subject: "Reset your Ispentit password",
-        text: `Use this link within one hour to reset your password:\n${url}\n\nIf you did not ask for this, ignore this email.`,
+        text: `Use this link within one hour to reset your password:\n${url}\n\nResetting your password also removes your passkeys; you can add them again in Settings.\n\nIf you did not ask for this, ignore this email.`,
       }).catch(() => console.error("password reset email failed"));
     },
   },
@@ -87,6 +93,9 @@ export const auth = betterAuth({
       "/request-password-reset": { window: 60, max: 3 },
       "/reset-password": { window: 60, max: 5 },
       "/send-verification-email": { window: 60, max: 3 },
+      "/passkey/verify-authentication": { window: 60, max: 5 },
+      "/passkey/verify-registration": { window: 60, max: 5 },
+      "/passkey/generate-authenticate-options": { window: 60, max: 10 },
     },
   },
 
@@ -95,6 +104,15 @@ export const auth = betterAuth({
     defaultCookieAttributes: { httpOnly: true, sameSite: "lax", secure: isProd },
   },
 
-  // Must be last so Server Actions can set session cookies.
-  plugins: [nextCookies()],
+  plugins: [
+    passkey({
+      rpID: new URL(env.BETTER_AUTH_URL).hostname,
+      rpName: "Ispentit",
+      origin: new URL(env.BETTER_AUTH_URL).origin,
+      // A passkey signs in on its own, so the device must check who is holding it (biometric or PIN).
+      authenticatorSelection: { residentKey: "required", userVerification: "required" },
+    }),
+    // Must be last so Server Actions can set session cookies.
+    nextCookies(),
+  ],
 });

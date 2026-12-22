@@ -57,11 +57,15 @@ test.describe("settings and account lifecycle", () => {
     const [{ identifier }] = await sql`select identifier from verification where value = ${uid} and identifier like 'reset-password:%' order by created_at desc limit 1`;
     const token = (identifier as string).replace("reset-password:", "");
 
+    await sql`insert into passkey (id, public_key, user_id, credential_id, counter, device_type, backed_up)
+      values (${"pk-" + uid}, 'x', ${uid}, ${"cred-" + uid}, 0, 'singleDevice', false)`;
+
     await p2.goto(`/reset-password?token=${token}`);
     await p2.getByLabel("New password").fill(NEW_PASSWORD);
     await p2.getByRole("button", { name: "Set new password" }).click();
     await expect(p2.getByRole("status")).toContainText("Password updated");
 
+    expect(await sql`select id from passkey where user_id = ${uid}`).toHaveLength(0); // reset removes passkeys
     await p2.goto("/reset-password?token=" + token); // single use
     await p2.getByLabel("New password").fill("yet-another-password-77");
     await p2.getByRole("button", { name: "Set new password" }).click();

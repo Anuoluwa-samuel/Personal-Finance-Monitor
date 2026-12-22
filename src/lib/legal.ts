@@ -1,7 +1,7 @@
 import { env } from "@/lib/env";
 
 /** Bump when either document changes in a way users should know about. */
-export const LEGAL_EFFECTIVE_DATE = "26 October 2026";
+export const LEGAL_EFFECTIVE_DATE = "22 December 2026";
 
 export function legalDetails() {
   return {

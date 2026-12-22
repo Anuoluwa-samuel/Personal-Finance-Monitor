@@ -11,8 +11,8 @@ import { categoryId, contextOptions, expect, newVerifiedUser, sql, test, userIdO
 const AXE = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-async function audit(page: Page, path: string) {
-  await page.goto(path);
+async function audit(page: Page, path: string, { stay = false } = {}) {
+  if (!stay) await page.goto(path); // "stay" audits the page as it is now
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await page.addScriptTag({ content: AXE });
   const violations = await page.evaluate(async (tags) => {
@@ -71,10 +71,22 @@ test.describe("keyboard and motion", () => {
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("main");
   });
 
+  test("the password sign-in form passes the automated checks too", async ({ browser }) => {
+    const context = await browser.newContext({ ...contextOptions(), bypassCSP: true });
+    const page = await context.newPage();
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Use password instead" }).click();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await audit(page, "/login password form", { stay: true });
+    await context.close();
+  });
+
   test("the sign-in form has a logical tab order and a visible focus ring", async ({ page }) => {
     await page.goto("/login");
-    const order: string[] = [];
-    for (let i = 0; i < 6; i++) {
+    await page.getByRole("button", { name: "Use password instead" }).click();
+    await expect(page.getByLabel("Email")).toBeFocused(); // switching forms moves focus to the first field
+    const order: string[] = ["email"];
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press("Tab");
       order.push(await page.evaluate(() => { const e = document.activeElement as HTMLElement; return (e.getAttribute("id") || e.textContent || e.tagName).trim().slice(0, 24); }));
     }

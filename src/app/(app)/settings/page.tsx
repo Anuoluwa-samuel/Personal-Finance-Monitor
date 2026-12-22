@@ -1,4 +1,5 @@
 import { DeleteAccount } from "@/components/settings/delete-account";
+import { PasskeysList } from "@/components/settings/passkeys-list";
 import { PasswordForm } from "@/components/settings/password-form";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { SessionsList } from "@/components/settings/sessions-list";
@@ -28,6 +29,11 @@ export default async function SettingsPage() {
       <section aria-labelledby="pw" className="space-y-3 rounded-lg border border-border bg-surface p-5">
         <h2 id="pw" className="text-lg font-semibold">Password</h2>
         <PasswordForm />
+      </section>
+
+      <section aria-labelledby="pk" className="space-y-3 rounded-lg border border-border bg-surface p-5">
+        <h2 id="pk" className="text-lg font-semibold">Passkeys</h2>
+        <PasskeysList />
       </section>
 
       <section aria-labelledby="dev" className="space-y-3 rounded-lg border border-border bg-surface p-5">

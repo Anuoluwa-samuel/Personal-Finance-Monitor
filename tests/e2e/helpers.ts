@@ -29,6 +29,7 @@ export async function register(page: Page, name: string, email: string, password
 
 export async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Use password instead" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
