@@ -24,7 +24,9 @@ export function RegisterForm() {
     setPending(false);
     if (error) {
       setError(
-        error.status === 429
+        error.code === "SIGNUP_CLOSED"
+          ? "Sign-up is invite only on this site."
+          : error.status === 429
           ? "Too many attempts. Wait a minute and try again."
           : error.code === "PASSWORD_TOO_SHORT"
             ? "Use a password of at least 10 characters."

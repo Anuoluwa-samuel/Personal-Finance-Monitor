@@ -27,6 +27,7 @@ Validated at startup by `src/lib/env.ts`. A missing or malformed value stops the
 | `BETTER_AUTH_URL` | yes | The exact public origin, e.g. `https://app.example.com` (no path, no trailing slash). It is the only trusted origin for auth callbacks and for the CSRF check on writes |
 | `EMAIL_FROM` | yes | Sender, e.g. `Ispentit <no-reply@example.com>`. Must be an address your email provider has verified |
 | `RESEND_API_KEY` | yes in production | Without it, verification and reset emails cannot be sent |
+| `ALLOWED_SIGNUP_EMAILS` | no | Comma-separated addresses that may register. Unset means anyone can sign up |
 | `CRON_SECRET` | for scheduling | At least 16 random characters. If unset, `/api/cron/recurring` answers 503 and recurring items are still generated when users open the app |
 | `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL`, `LEGAL_JURISDICTION` | before launch | Shown in the Terms and Privacy Policy. If unset the pages say the details are not configured |
 | `TEST_DATABASE_URL` | development only | Integration-test database; its name must end in `_test` |

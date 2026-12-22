@@ -8,6 +8,8 @@ export const env = createEnv({
     BETTER_AUTH_URL: z.string().url(),
     EMAIL_FROM: z.string().min(3),
     RESEND_API_KEY: z.string().min(1).optional(),
+    // Comma-separated addresses that may register. Unset means sign-up is open to anyone.
+    ALLOWED_SIGNUP_EMAILS: z.string().optional(),
     // Shared secret for the scheduled job endpoint. Without it the endpoint refuses every request.
     CRON_SECRET: z.string().min(16).optional(),
     // Shown in the Terms and Privacy Policy. Left unset, the pages say the details are not configured rather than inventing any.
@@ -22,6 +24,7 @@ export const env = createEnv({
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     EMAIL_FROM: process.env.EMAIL_FROM,
     RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+    ALLOWED_SIGNUP_EMAILS: process.env.ALLOWED_SIGNUP_EMAILS || undefined,
     CRON_SECRET: process.env.CRON_SECRET || undefined,
     LEGAL_OPERATOR_NAME: process.env.LEGAL_OPERATOR_NAME || undefined,
     LEGAL_CONTACT_EMAIL: process.env.LEGAL_CONTACT_EMAIL || undefined,

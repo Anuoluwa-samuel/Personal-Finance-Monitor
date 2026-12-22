@@ -9,6 +9,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/lib/env";
 import { sendMail } from "@/lib/mailer";
+import { signupAllowed } from "@/lib/signup";
 import { hit } from "@/server/rate-limit";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -69,6 +70,9 @@ export const auth = betterAuth({
       const rule = EMAIL_LIMITS[ctx.path];
       const email = (ctx.body as { email?: unknown } | undefined)?.email;
       if (!rule || typeof email !== "string") return;
+      if (ctx.path === "/sign-up/email" && !signupAllowed(email, env.ALLOWED_SIGNUP_EMAILS)) {
+        throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Sign-up is invite only." });
+      }
       const r = await hit(`auth:${rule.name}:${email.trim().toLowerCase().slice(0, 150)}`, rule.max, rule.windowSeconds);
       if (!r.allowed) throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Please wait and try again." });
     }),
