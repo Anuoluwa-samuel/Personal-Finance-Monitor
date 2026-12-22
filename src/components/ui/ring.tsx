@@ -18,4 +18,4 @@ export function Ring({ percent, color, size = 96 }: { percent: number; color: st
 }
 
 export const budgetColor = (status: "ok" | "approaching" | "reached" | "over") =>
-  status === "over" ? "var(--expense)" : status === "ok" ? "var(--chart-2)" : "var(--warning)";
+  status === "over" ? "var(--expense)" : status === "ok" ? "var(--income)" : "var(--warning)";

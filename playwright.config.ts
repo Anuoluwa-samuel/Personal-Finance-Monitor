@@ -19,6 +19,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     timezoneId: "Africa/Lagos",
     locale: "en-GB",
+    contextOptions: { reducedMotion: "reduce" }, // entrance animations would otherwise be caught mid-fade by the contrast checks
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

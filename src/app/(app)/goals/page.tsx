@@ -19,7 +19,7 @@ function Card({ g }: { g: GoalDTO }) {
           </h3>
           <p className="text-sm text-muted">{g.targetDate ? `Target date ${formatDay(g.targetDate)}` : "No target date"}</p>
         </div>
-        <Ring percent={g.progress.percent} color={g.progress.reached ? "var(--chart-2)" : "var(--accent)"} />
+        <Ring percent={g.progress.percent} color={g.progress.reached ? "var(--income)" : "var(--accent)"} />
       </div>
       <GoalProgress goal={g} />
     </li>

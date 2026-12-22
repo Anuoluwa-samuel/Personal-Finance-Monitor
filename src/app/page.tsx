@@ -9,7 +9,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
     <main id="main" className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10">
       {deleted ? <FormMessage kind="info">Your account and all of its data were deleted.</FormMessage> : null}
-      <div className="rounded-lg bg-gradient-to-br from-hero to-hero-2 p-8 text-white sm:p-12">
+      <div className="rounded-[2rem] bg-gradient-to-br from-hero to-hero-2 p-8 text-white sm:p-12">
         <BrandMark className="h-14 w-14 text-2xl" tone="bg-highlight text-highlight-foreground" />
         <h1 className="mt-6 text-5xl font-semibold tracking-tight sm:text-6xl">Ispentit</h1>
         <p className="mt-4 max-w-xl text-lg text-white/85">

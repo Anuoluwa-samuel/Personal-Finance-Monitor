@@ -25,7 +25,7 @@ export function DeleteButton({
       <button type="button" className={`${secondaryButtonClass} text-expense`} onClick={() => ref.current?.showModal()}>
         {triggerLabel}
       </button>
-      <dialog ref={ref} aria-labelledby={titleId} className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-5 text-foreground backdrop:bg-black/50">
+      <dialog ref={ref} aria-labelledby={titleId} className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-border bg-background p-5 text-foreground backdrop:bg-black/50">
         <h2 id={titleId} className="text-lg font-semibold">
           {title}
         </h2>

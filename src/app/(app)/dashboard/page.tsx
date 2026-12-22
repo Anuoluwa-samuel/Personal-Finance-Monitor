@@ -15,6 +15,7 @@ import { requireUserId } from "@/server/session";
 import { decimalToMinor } from "@/server/domain/money";
 import { CashFlowChart, CategoryDonut, IncomeExpenseChart } from "@/components/dashboard/charts";
 import { ChartData } from "@/components/dashboard/data-table";
+import { Motion } from "@/components/dashboard/motion";
 import { PeriodFilter } from "@/components/dashboard/period-filter";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { FormMessage } from "@/components/ui/field";
@@ -62,7 +63,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const bucketLabel = (b: string) => (data.series.granularity === "day" ? formatShortDay(b) : formatMonth(b));
 
   return (
-    <div className="space-y-6">
+    <Motion key={`${period.from}-${period.to}`} className="space-y-6">
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
         <p className="text-muted">
@@ -136,7 +137,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       {/* Two columns on wide screens; a single column in reading order below that. */}
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-6 xl:col-span-2">
-          <section aria-labelledby="trend" className="rounded-lg border border-border bg-surface p-5">
+          <section data-enter aria-labelledby="trend" className="rounded-lg border border-border bg-surface p-5">
             <h2 id="trend" className="text-lg font-semibold">
               Income and expenses
             </h2>
@@ -159,7 +160,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             ) : null}
           </section>
 
-        <section aria-labelledby="monthly" className="rounded-lg border border-border bg-surface p-5">
+        <section data-enter aria-labelledby="monthly" className="rounded-lg border border-border bg-surface p-5">
           <h2 id="monthly" className="text-lg font-semibold">
             Monthly cash flow
           </h2>
@@ -179,7 +180,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           />
         </section>
 
-          <section aria-labelledby="recent" className="rounded-lg border border-border bg-surface p-5">
+          <section data-enter aria-labelledby="recent" className="rounded-lg border border-border bg-surface p-5">
             <h2 id="recent" className="text-lg font-semibold">
               Recent transactions
             </h2>
@@ -222,7 +223,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </section>
         </div>
         <div className="min-w-0 space-y-6">
-          <div className={`${card} space-y-3`}>
+          <div data-enter className={`${card} space-y-3`}>
             <h2 className="text-lg font-semibold">Budget for {formatMonthLong(thisMonth.slice(0, 7) + "-01")} (current month, whatever period is selected)</h2>
             {currentBudget ? (
               <div className="space-y-4">
@@ -239,7 +240,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               </p>
             )}
           </div>
-          <section aria-labelledby="cats" className="rounded-lg border border-border bg-surface p-5">
+          <section data-enter aria-labelledby="cats" className="rounded-lg border border-border bg-surface p-5">
             <h2 id="cats" className="text-lg font-semibold">
               Where the money went
             </h2>
@@ -264,10 +265,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               </div>
             )}
           </section>
-          <div className={`${card} space-y-3`}>
+          <div data-enter className={`${card} space-y-3`}>
             <h2 className="text-lg font-semibold">Savings goals</h2>
             <p>
-              <span className="text-xl font-semibold tabular-nums">{m(savings.contributedInPeriod)}</span>{" "}
+              <span data-count className="text-xl font-semibold tabular-nums">{m(savings.contributedInPeriod)}</span>{" "}
               <span className="text-muted">
                 set aside in {period.label} across {savings.contributionCount} {savings.contributionCount === 1 ? "contribution" : "contributions"}.
                 Planning records: not deducted from your balance, and not a bank transfer.
@@ -288,6 +289,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </div>
         </div>
       </div>
-    </div>
+    </Motion>
   );
 }

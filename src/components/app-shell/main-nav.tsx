@@ -21,7 +21,7 @@ const SECONDARY: Item[] = [
   { href: "/settings", label: "Settings", Icon: Settings },
 ];
 
-/** Desktop: a sidebar list. Phone: a bottom tab bar whose "Menu" button opens the rest; closes on navigation or Escape. */
+/** Desktop: a floating icon dock on the left. Phone: a bottom tab bar whose "Menu" button opens the rest; closes on navigation or Escape. */
 export function MainNav() {
   const pathname = usePathname();
   // The menu counts as open only on the page where it was opened, so navigating closes it without an effect.
@@ -50,12 +50,15 @@ export function MainNav() {
         <Link
           href={href}
           aria-current={current ? "page" : undefined}
-          className={`flex min-h-11 items-center rounded-2xl lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-4 lg:text-base ${
+          className={`group relative flex min-h-11 items-center rounded-2xl lg:size-11 lg:flex-row lg:justify-center lg:gap-0 lg:rounded-full lg:p-0 ${
             compact ? "flex-col justify-center gap-0.5 px-1 py-1.5 text-[0.6875rem]" : "gap-3 px-4 text-base"
-          } ${current ? "bg-highlight font-semibold text-highlight-foreground" : "text-muted hover:text-foreground"}`}
+          } ${current ? "bg-accent font-semibold text-accent-foreground" : "text-muted hover:bg-sidebar hover:text-foreground"}`}
         >
           <Icon size={20} aria-hidden="true" />
-          {label}
+          {/* On the desktop dock the name is a tooltip; it stays readable to screen readers. */}
+          <span className="lg:pointer-events-none lg:absolute lg:left-full lg:ml-3 lg:whitespace-nowrap lg:rounded-md lg:border lg:border-border lg:bg-background lg:px-2.5 lg:py-1.5 lg:text-xs lg:font-medium lg:text-foreground lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100">
+            {label}
+          </span>
         </Link>
       </li>
     );
@@ -66,16 +69,16 @@ export function MainNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:p-0"
+      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] p-1.5 lg:inset-x-auto lg:bottom-auto lg:left-4 lg:top-1/2 lg:-translate-y-1/2 lg:rounded-full"
     >
-      <ul className="flex items-stretch gap-1 lg:flex-col">
+      <ul className="flex items-stretch gap-1 lg:flex-col lg:items-center">
         {PRIMARY.map((i) => link(i, true))}
         <li className="min-w-0 flex-1 lg:hidden">
           <button
             ref={button}
             type="button"
             className={`flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[0.6875rem] ${
-              moreActive || open ? "bg-highlight font-semibold text-highlight-foreground" : "text-muted"
+              moreActive || open ? "bg-accent font-semibold text-accent-foreground" : "text-muted"
             }`}
             aria-expanded={open}
             aria-controls="main-menu"
@@ -88,7 +91,7 @@ export function MainNav() {
       </ul>
       <ul
         id="main-menu"
-        className={`${open ? "flex" : "hidden"} absolute inset-x-2 bottom-full mb-2 flex-col gap-1 rounded-lg border border-border bg-surface p-2 shadow-xl lg:static lg:mb-0 lg:mt-1 lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+        className={`${open ? "flex" : "hidden"} absolute inset-x-2 bottom-full mb-2 flex-col gap-1 rounded-lg border border-border bg-background p-2 shadow-xl lg:static lg:mb-0 lg:mt-1 lg:flex lg:items-center lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
       >
         {SECONDARY.map((i) => link(i, false))}
       </ul>

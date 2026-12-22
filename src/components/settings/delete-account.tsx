@@ -31,7 +31,7 @@ export function DeleteAccount({ email }: { email: string }) {
       <button type="button" className={`${secondaryButtonClass} text-expense`} onClick={() => dialog.current?.showModal()}>
         Delete my account…
       </button>
-      <dialog ref={dialog} aria-labelledby={titleId} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-5 text-foreground backdrop:bg-black/50">
+      <dialog ref={dialog} aria-labelledby={titleId} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-background p-5 text-foreground backdrop:bg-black/50">
         <h2 id={titleId} className="text-lg font-semibold">Delete your account?</h2>
         <p className="mt-2 text-muted">
           This permanently deletes <strong className="text-foreground">{email}</strong> and everything recorded under it: transactions, budgets, goals, accounts,

@@ -13,7 +13,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <BrandMark />
           Ispentit
         </Link>
-        <div className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-6 shadow-sm">{children}</div>
+        <div data-glass className="flex flex-col gap-5">{children}</div>
       </main>
       <LegalFooter />
     </>

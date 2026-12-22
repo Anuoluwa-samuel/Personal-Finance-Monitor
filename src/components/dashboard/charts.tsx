@@ -41,7 +41,7 @@ export function IncomeExpenseChart({
 }) {
   const tick = (b: string) => (granularity === "day" ? formatShortDay(b) : formatMonth(b));
   return (
-    <div role="img" aria-label={label} className="h-64 w-full">
+    <div data-wipe role="img" aria-label={label} className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -63,14 +63,14 @@ export function IncomeExpenseChart({
 
 export function CashFlowChart({ points, label }: { points: Point[]; label: string }) {
   return (
-    <div role="img" aria-label={label} className="h-64 w-full">
+    <div data-wipe role="img" aria-label={label} className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <defs>
             {(["income", "expense"] as const).map((k) => (
               <linearGradient key={k} id={`flow-${k}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={k === "income" ? "var(--chart-2)" : "var(--chart-1)"} stopOpacity={0.35} />
-                <stop offset="100%" stopColor={k === "income" ? "var(--chart-2)" : "var(--chart-1)"} stopOpacity={0} />
+                <stop offset="0%" stopColor={k === "income" ? "var(--chart-1)" : "var(--chart-2)"} stopOpacity={0.35} />
+                <stop offset="100%" stopColor={k === "income" ? "var(--chart-1)" : "var(--chart-2)"} stopOpacity={0} />
               </linearGradient>
             ))}
           </defs>
@@ -83,8 +83,8 @@ export function CashFlowChart({ points, label }: { points: Point[]; label: strin
             contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12 }}
           />
           <Legend formatter={legendText} />
-          <Area type="monotone" dataKey="income" name="Income" stroke="var(--chart-2)" strokeWidth={2.5} fill="url(#flow-income)" isAnimationActive={false} />
-          <Area type="monotone" dataKey="expense" name="Expenses" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#flow-expense)" isAnimationActive={false} />
+          <Area type="monotone" dataKey="income" name="Income" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#flow-income)" isAnimationActive={false} />
+          <Area type="monotone" dataKey="expense" name="Expenses" stroke="var(--chart-2)" strokeWidth={2.5} fill="url(#flow-expense)" isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

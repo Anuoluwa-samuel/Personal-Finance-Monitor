@@ -57,7 +57,7 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
         <div className="min-w-0 space-y-4">
       <section aria-label="Progress" className={`${cardClass} space-y-4`}>
         <div className="flex justify-center">
-          <Ring percent={g.progress.percent} color={g.progress.reached ? "var(--chart-2)" : "var(--accent)"} size={176} />
+          <Ring percent={g.progress.percent} color={g.progress.reached ? "var(--income)" : "var(--accent)"} size={176} />
         </div>
         <GoalProgress goal={g} />
         <p className="text-sm text-muted">
