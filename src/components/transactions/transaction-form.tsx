@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { buttonClass, FormMessage, inputClass, secondaryButtonClass } from "@/components/ui/field";
+import { readBankAlert } from "@/lib/bank-alert";
 import type { FormState } from "@/server/form";
 
 export type CategoryOption = { id: string; name: string; type: "income" | "expense" };
@@ -40,6 +41,27 @@ export function TransactionForm({
   const [categoryId, setCategoryId] = useState(v.categoryId);
   const options = categories.filter((c) => c.type === kind);
   const err = state?.fields ?? {};
+  const formRef = useRef<HTMLFormElement>(null);
+  const [alertNote, setAlertNote] = useState("");
+
+  function chooseKind(k: "income" | "expense") {
+    setKind(k);
+    if (categories.find((c) => c.id === categoryId)?.type !== k) setCategoryId("");
+  }
+
+  function fillFrom(text: string) {
+    const found = text.trim() ? readBankAlert(text) : null;
+    if (!found) return setAlertNote(text.trim() ? "No amount found in that text." : "");
+    if (found.kind) chooseKind(found.kind);
+    const set = (name: string, value: string | null) => {
+      const input = formRef.current?.elements.namedItem(name);
+      if (value && input instanceof HTMLInputElement) input.value = value;
+    };
+    set("amount", found.amount);
+    set("description", found.description);
+    set("transactionDate", found.date);
+    setAlertNote("Filled in from the alert. Check it, choose a category, then save.");
+  }
 
   const field = (name: string) => ({
     "aria-invalid": err[name] ? true : undefined,
@@ -53,9 +75,20 @@ export function TransactionForm({
     ) : null;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={formRef} action={formAction} className="space-y-5" noValidate>
       {state?.message ? <FormMessage kind="error">{state.message}</FormMessage> : null}
       {idempotencyKey ? <input type="hidden" name="idempotencyKey" value={idempotencyKey} /> : null}
+
+      {/* Only when adding. The box has no name, so the alert itself is never submitted. */}
+      {idempotencyKey ? (
+        <div className="space-y-1.5">
+          <label htmlFor="bankAlert" className="block text-sm font-medium">
+            Paste a bank alert <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <textarea id="bankAlert" rows={3} maxLength={2000} className={inputClass} placeholder="Amt: NGN5,000.00 DR …" onChange={(e) => fillFrom(e.target.value)} />
+          <p role="status" className="text-sm text-muted">{alertNote || "It is read on your device and not saved."}</p>
+        </div>
+      ) : null}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Type</legend>
@@ -72,10 +105,7 @@ export function TransactionForm({
                 name="kind"
                 value={k}
                 checked={kind === k}
-                onChange={() => {
-                  setKind(k);
-                  if (categories.find((c) => c.id === categoryId)?.type !== k) setCategoryId("");
-                }}
+                onChange={() => chooseKind(k)}
                 className="sr-only"
               />
               {k === "expense" ? "Expense" : "Income"}
