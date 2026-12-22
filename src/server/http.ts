@@ -29,11 +29,11 @@ function assertSameOrigin(req: Request) {
  */
 const isTokenOnly = (req: Request) => !req.headers.has("cookie") && /^bearer /i.test(req.headers.get("authorization") ?? "");
 
-export async function readJson(req: Request): Promise<unknown> {
+export async function readJson(req: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   const declared = Number(req.headers.get("content-length") ?? 0);
-  if (declared > MAX_BODY_BYTES) throw new AppError("VALIDATION", "Request body is too large");
+  if (declared > maxBytes) throw new AppError("VALIDATION", "Request body is too large");
   const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) throw new AppError("VALIDATION", "Request body is too large");
+  if (text.length > maxBytes) throw new AppError("VALIDATION", "Request body is too large");
   try {
     return JSON.parse(text);
   } catch {

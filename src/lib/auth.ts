@@ -8,8 +8,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/lib/env";
+import { googleEnabled } from "@/lib/google";
 import { after } from "next/server";
 import { bearer } from "better-auth/plugins/bearer";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { sendMail } from "@/lib/mailer";
 import { signupAllowed } from "@/lib/signup";
 import { hit } from "@/server/rate-limit";
@@ -60,6 +62,23 @@ export const auth = betterAuth({
         subject: "Reset your Ispentit password",
         text: `Use this link within one hour to reset your password:\n${url}\n\nResetting your password also removes your passkeys; you can add them again in Settings.\n\nIf you did not ask for this, ignore this email.`,
       });
+    },
+  },
+
+  socialProviders: googleEnabled
+    ? { google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET!, prompt: "select_account" as const } }
+    : {},
+
+  // The invite list covers every way of creating an account, including a first sign-in with Google.
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (!signupAllowed(user.email, env.ALLOWED_SIGNUP_EMAILS)) {
+            throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Sign-up is invite only." });
+          }
+        },
+      },
     },
   },
 
@@ -130,6 +149,9 @@ export const auth = betterAuth({
       // A passkey signs in on its own, so the device must check who is holding it (biometric or PIN).
       authenticatorSelection: { residentKey: "required", userVerification: "required" },
     }),
+    // A 6-digit code from an authenticator app after the password, with one-time backup codes. A passkey already
+    // checks the person on their own device, so passkey sign-in is not asked for a code.
+    twoFactor({ issuer: "Ispentit" }),
     // Lets the phone app send its session as "Authorization: Bearer <token>". Unsigned tokens are ignored.
     bearer({ requireSignature: true }),
     // Must be last so Server Actions can set session cookies.

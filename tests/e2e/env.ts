@@ -12,6 +12,9 @@ export const SERVER_ENV = {
   BETTER_AUTH_URL: BASE_URL,
   EMAIL_FROM: "Ispentit <no-reply@localhost>",
   CRON_SECRET,
+  // Not real: enough to show the button and build the address Google would be asked for.
+  GOOGLE_CLIENT_ID: "e2e-client.apps.googleusercontent.com",
+  GOOGLE_CLIENT_SECRET: "e2e-not-a-real-secret",
   LEGAL_OPERATOR_NAME: "E2E Operator",
   LEGAL_CONTACT_EMAIL: "legal@example.test",
   LEGAL_JURISDICTION: "Nowhere",

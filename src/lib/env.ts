@@ -11,6 +11,9 @@ export const env = createEnv({
     // Comma-separated addresses that may register. Unset means sign-up is open to anyone.
     ALLOWED_SIGNUP_EMAILS: z.string().optional(),
     // Shared secret for the scheduled job endpoint. Without it the endpoint refuses every request.
+    // Google sign-in. Both set, or the button is not shown.
+    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
     CRON_SECRET: z.string().min(16).optional(),
     // Shown in the Terms and Privacy Policy. Left unset, the pages say the details are not configured rather than inventing any.
     LEGAL_OPERATOR_NAME: z.string().min(2).max(120).optional(),
@@ -25,6 +28,8 @@ export const env = createEnv({
     EMAIL_FROM: process.env.EMAIL_FROM,
     RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
     ALLOWED_SIGNUP_EMAILS: process.env.ALLOWED_SIGNUP_EMAILS || undefined,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || undefined,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || undefined,
     CRON_SECRET: process.env.CRON_SECRET || undefined,
     LEGAL_OPERATOR_NAME: process.env.LEGAL_OPERATOR_NAME || undefined,
     LEGAL_CONTACT_EMAIL: process.env.LEGAL_CONTACT_EMAIL || undefined,

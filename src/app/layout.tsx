@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Ispentit",
   description: "Personal finance tracker",
+  appleWebApp: { title: "Ispentit" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

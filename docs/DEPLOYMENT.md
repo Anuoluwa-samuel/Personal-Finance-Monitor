@@ -27,6 +27,7 @@ Validated at startup by `src/lib/env.ts`. A missing or malformed value stops the
 | `BETTER_AUTH_URL` | yes | The exact public origin, e.g. `https://app.example.com` (no path, no trailing slash). It is the only trusted origin for auth callbacks and for the CSRF check on writes |
 | `EMAIL_FROM` | yes | Sender, e.g. `Ispentit <no-reply@example.com>`. Must be an address your email provider has verified |
 | `RESEND_API_KEY` | yes in production | Without it, verification and reset emails cannot be sent |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Turns on "Continue with Google" (section below). Both or neither |
 | `ALLOWED_SIGNUP_EMAILS` | no | Comma-separated addresses that may register. Unset means anyone can sign up |
 | `CRON_SECRET` | for scheduling | At least 16 random characters. If unset, `/api/cron/recurring` answers 503 and recurring items are still generated when users open the app |
 | `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL`, `LEGAL_JURISDICTION` | before launch | Shown in the Terms and Privacy Policy. If unset the pages say the details are not configured |
@@ -64,6 +65,24 @@ ALTER DEFAULT PRIVILEGES FOR ROLE OWNER IN SCHEMA public GRANT SELECT, INSERT, U
 
 Tested as that role: inserts, queries and the cascading deletion of an account all work; `CREATE TABLE`, `DROP TABLE`, `TRUNCATE`, `ALTER TABLE` and
 reading the migrations schema are all refused. Use a pooled connection string if your host provides one (serverless functions open many short connections).
+
+### Upgrading to two-factor sign-in: migrate first
+
+Migration `0011` adds the `two_factor` table and `user.two_factor_enabled`. Run `npm run db:migrate` against the live
+database **before** deploying this code: the new code reads that column on every sign-in. If someone loses both their
+authenticator and their backup codes, delete their row in `two_factor` and set `two_factor_enabled` to false.
+
+### Google sign-in
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) create a project, then set up the **OAuth consent screen**
+   (External) and, while it is in testing, add each person as a test user.
+2. **Credentials → Create credentials → OAuth client ID → Web application.**
+3. Authorised redirect URIs: `http://localhost:3000/api/auth/callback/google` for your computer and
+   `https://YOUR-SITE/api/auth/callback/google` for the live site.
+4. Put the client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then restart or redeploy.
+
+`ALLOWED_SIGNUP_EMAILS` applies to Google sign-ups too. A Google sign-in is not asked for the two-factor code; the Google
+account's own security applies.
 
 ### Migrations: rules
 

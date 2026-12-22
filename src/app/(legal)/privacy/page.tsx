@@ -61,6 +61,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Hosting and database providers</strong> that run the application and store the data.</li>
           <li><strong>An email delivery provider</strong>, which receives your email address and the text of verification and reset messages so it can deliver them.</li>
+          <li><strong>Google</strong>, only if you choose to sign in with it. Google tells us your name, email address and profile picture.</li>
         </ul>
         <p>
           There are no analytics, advertising or tracking services and no third-party financial integrations. We may disclose information if the law requires it.

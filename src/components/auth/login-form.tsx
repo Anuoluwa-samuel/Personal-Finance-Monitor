@@ -4,17 +4,22 @@ import { useRouter } from "next/navigation";
 import { Fingerprint, KeyRound, ScanFace, ShieldCheck } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { AuthHeader } from "@/components/auth/auth-header";
+import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
+import { TwoFactorForm } from "@/components/auth/two-factor-form";
 import { authClient } from "@/lib/auth-client";
 import { buttonClass, Field, FormMessage, secondaryButtonClass } from "@/components/ui/field";
 
 const noSubscribe = () => () => {};
 
-export function LoginForm() {
+export function LoginForm({ google = false, failed = false }: { google?: boolean; failed?: boolean } = {}) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    failed ? "Google could not sign you in. If you are new here, sign-up may be invite only." : null,
+  );
   const [pending, setPending] = useState(false);
   const [wantsPassword, setWantsPassword] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
   // Browsers without passkey support go straight to the password form.
   const supported = useSyncExternalStore(noSubscribe, () => "PublicKeyCredential" in window, () => true);
   const usePassword = wantsPassword || !supported;
@@ -41,7 +46,7 @@ export function LoginForm() {
     setError(null);
     setPending(true);
     const form = new FormData(e.currentTarget);
-    const { error } = await authClient.signIn.email({
+    const { data, error } = await authClient.signIn.email({
       email: String(form.get("email")),
       password: String(form.get("password")),
     });
@@ -56,9 +61,15 @@ export function LoginForm() {
       );
       return;
     }
+    if (data && "twoFactorRedirect" in data) {
+      setNeedsCode(true);
+      return;
+    }
     router.push("/dashboard");
     router.refresh();
   }
+
+  if (needsCode) return <TwoFactorForm onRestart={() => setNeedsCode(false)} />;
 
   const linkButton = "inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-full px-4 text-sm font-medium";
   const signUp = (
@@ -79,6 +90,7 @@ export function LoginForm() {
         <button type="button" onClick={() => { setError(null); setWantsPassword(true); }} className={linkButton}>
           <KeyRound size={16} aria-hidden="true" /> Use password instead
         </button>
+        {google ? <GoogleButton /> : null}
         <p className="flex items-center justify-center gap-2 text-center text-xs text-muted">
           <ShieldCheck size={16} aria-hidden="true" className="shrink-0" /> Phishing-resistant. Ispentit only stores the public half of your key.
         </p>
@@ -108,6 +120,7 @@ export function LoginForm() {
           <Fingerprint size={16} aria-hidden="true" /> Use a passkey instead
         </button>
       ) : null}
+      {google ? <GoogleButton /> : null}
       {signUp}
     </>
   );

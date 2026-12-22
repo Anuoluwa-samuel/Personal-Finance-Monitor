@@ -3,6 +3,8 @@ import { PasskeysList } from "@/components/settings/passkeys-list";
 import { PasswordForm } from "@/components/settings/password-form";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { SessionsList } from "@/components/settings/sessions-list";
+import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
+import { googleEnabled } from "@/lib/google";
 import { getPreferences, getTheme } from "@/server/preferences";
 import { getSessionUser, requireUserId } from "@/server/session";
 
@@ -28,7 +30,18 @@ export default async function SettingsPage() {
 
       <section aria-labelledby="pw" className="space-y-3 rounded-lg border border-border bg-surface p-5">
         <h2 id="pw" className="text-lg font-semibold">Password</h2>
+        {googleEnabled ? (
+          <p className="text-muted">
+            Joined with Google and have no password? Sign out and use “Forgot your password?” to set one. Changing the password, two-factor
+            sign-in and deleting your account all need it.
+          </p>
+        ) : null}
         <PasswordForm />
+      </section>
+
+      <section aria-labelledby="tfa" className="space-y-3 rounded-lg border border-border bg-surface p-5">
+        <h2 id="tfa" className="text-lg font-semibold">Two-factor sign-in</h2>
+        <TwoFactorSettings />
       </section>
 
       <section aria-labelledby="pk" className="space-y-3 rounded-lg border border-border bg-surface p-5">
