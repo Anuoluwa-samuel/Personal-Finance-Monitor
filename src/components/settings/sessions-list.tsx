@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import { FormMessage, secondaryButtonClass } from "@/components/ui/field";
 
@@ -27,7 +28,7 @@ export function SessionsList() {
   return (
     <div className="space-y-3">
       {error ? <FormMessage kind="error">{error}</FormMessage> : null}
-      {sessions === null ? <p role="status" className="text-muted">Loading devices…</p> : (
+      {sessions === null ? <ListSkeleton label="Loading devices" /> : (
         <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
           {sessions.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">

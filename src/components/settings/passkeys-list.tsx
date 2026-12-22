@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { buttonClass, Field, FormMessage, secondaryButtonClass } from "@/components/ui/field";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 
 type P = { id: string; name?: string | null; createdAt?: Date | string | null };
@@ -54,7 +55,7 @@ export function PasskeysList() {
       <p className="text-muted">Sign in with Face ID, Touch ID, or a security key instead of typing your password. Resetting your password removes all passkeys.</p>
       {error ? <FormMessage kind="error">{error}</FormMessage> : null}
       {passkeys === null ? (
-        <p role="status" className="text-muted">Loading passkeys…</p>
+        <ListSkeleton label="Loading passkeys" />
       ) : passkeys.length === 0 ? (
         <p className="text-muted">No passkeys yet.</p>
       ) : (

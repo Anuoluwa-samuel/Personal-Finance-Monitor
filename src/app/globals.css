@@ -1,92 +1,100 @@
 @import "tailwindcss";
 
-/* Design tokens: warm frosted glass. Status colours are always paired with an icon or words (never colour alone). */
+/* The four brand colours. Everything else is a tint of these, except red and amber, which mark overspending and limits. */
 :root {
-  --background: #f6ece2;
-  --surface: rgb(255 249 242 / 0.74);
-  --sidebar: rgb(120 84 60 / 0.13);
-  --foreground: #25201e;
-  --muted: #423731;
-  --border: rgb(74 49 33 / 0.2);
-  --rim: rgb(255 253 246 / 0.6);
-  --accent: #261e1b;
-  --accent-foreground: #fffaf5;
-  --highlight: #fff9f3;
-  --highlight-foreground: #241b17;
-  --hero: #1e7461;
-  --hero-2: #08443a;
-  --income: #07533f;
+  --forest: #173d32;
+  --ivory: #f5f4ed;
+  --charcoal: #252b28;
+  --mint: #a8cbb5;
+}
+
+/* Design tokens. Status colours are always paired with an icon or words (never colour alone). */
+:root {
+  --background: var(--ivory);
+  --surface: rgb(245 244 237 / 0.86);
+  --sidebar: rgb(168 203 181 / 0.32);
+  --foreground: var(--charcoal);
+  --muted: #48514c;
+  --border: rgb(23 61 50 / 0.18);
+  --rim: rgb(23 61 50 / 0.12);
+  --accent: var(--forest);
+  --accent-foreground: var(--ivory);
+  --highlight: var(--mint);
+  --highlight-foreground: var(--forest);
+  --hero: var(--forest);
+  --hero-2: #1c352d;
+  --income: var(--forest);
   --expense: #92311d;
   --warning: #6e4800;
-  --chart-1: #40332d;
-  --chart-2: #c0533a;
-  --chart-3: #09644f;
-  --chart-4: #996300;
-  --chart-5: #5a6fa8;
-  --chart-6: #a89588;
-  --stage: rgb(247 234 219 / 0.56);
-  --scene: radial-gradient(ellipse at 12% 8%, #e9d3bd, transparent 46%), radial-gradient(ellipse at 88% 22%, #c98f6c, transparent 44%),
-    radial-gradient(ellipse at 70% 92%, #6f4a38, transparent 52%), radial-gradient(ellipse at 8% 85%, #8b6a55, transparent 48%), #ab8e76;
+  --chart-1: #4f8f72;
+  --chart-2: var(--charcoal);
+  --chart-3: var(--mint);
+  --chart-4: var(--forest);
+  --chart-5: #7b857f;
+  --chart-6: #c4c8c0;
+  --stage: rgb(245 244 237 / 0.55);
+  --scene: radial-gradient(ellipse at 10% 6%, #f5f4ed, transparent 46%), radial-gradient(ellipse at 90% 18%, #a8cbb5, transparent 46%),
+    radial-gradient(ellipse at 75% 94%, #7fa891, transparent 52%), radial-gradient(ellipse at 6% 90%, #a8cbb5, transparent 48%), #dde6db;
 }
 
 /* Theme: an explicit choice (data-theme on <html>, from the saved preference) wins; "system" follows the OS. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #3b302c;
-    --surface: rgb(62 48 44 / 0.74);
-    --sidebar: rgb(245 226 212 / 0.12);
-    --foreground: #fff6e9;
-    --muted: #e5d5c7;
-    --border: rgb(243 221 198 / 0.24);
-    --rim: rgb(255 236 212 / 0.24);
-    --accent: #f3ddca;
-    --accent-foreground: #231a16;
-    --highlight: #f9eee0;
-    --highlight-foreground: #241b17;
-    --hero: #1e7461;
-    --hero-2: #08443a;
-    --income: #8ce8ce;
+    --background: var(--charcoal);
+    --surface: rgb(50 59 54 / 0.78);
+    --sidebar: rgb(168 203 181 / 0.14);
+    --foreground: var(--ivory);
+    --muted: #c8d0c9;
+    --border: rgb(168 203 181 / 0.26);
+    --rim: rgb(168 203 181 / 0.2);
+    --accent: var(--mint);
+    --accent-foreground: var(--forest);
+    --highlight: var(--mint);
+    --highlight-foreground: var(--forest);
+    --hero: var(--forest);
+    --hero-2: #1c352d;
+    --income: var(--mint);
     --expense: #ffab96;
     --warning: #f1be58;
-    --chart-1: #e7d9cd;
-    --chart-2: #ff9177;
-    --chart-3: #75dac0;
-    --chart-4: #f1be58;
-    --chart-5: #9db7f5;
-    --chart-6: #8d7b70;
-    --stage: rgb(42 31 29 / 0.62);
-    --scene: radial-gradient(ellipse at 12% 8%, #6b5142, transparent 46%), radial-gradient(ellipse at 88% 22%, #6a3f2d, transparent 44%),
-      radial-gradient(ellipse at 70% 92%, #1f1411, transparent 55%), #40322b;
+    --chart-1: var(--mint);
+    --chart-2: var(--ivory);
+    --chart-3: #5f9377;
+    --chart-4: #d5e6dc;
+    --chart-5: #8b958f;
+    --chart-6: #5c655f;
+    --stage: rgb(37 43 40 / 0.6);
+    --scene: radial-gradient(ellipse at 10% 6%, #2f4a3f, transparent 46%), radial-gradient(ellipse at 90% 18%, #173d32, transparent 50%),
+      radial-gradient(ellipse at 75% 94%, #173d32, transparent 55%), #252b28;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #3b302c;
-  --surface: rgb(62 48 44 / 0.74);
-  --sidebar: rgb(245 226 212 / 0.12);
-  --foreground: #fff6e9;
-  --muted: #e5d5c7;
-  --border: rgb(243 221 198 / 0.24);
-  --rim: rgb(255 236 212 / 0.24);
-  --accent: #f3ddca;
-  --accent-foreground: #231a16;
-  --highlight: #f9eee0;
-  --highlight-foreground: #241b17;
-  --hero: #1e7461;
-  --hero-2: #08443a;
-  --income: #8ce8ce;
+  --background: var(--charcoal);
+  --surface: rgb(50 59 54 / 0.78);
+  --sidebar: rgb(168 203 181 / 0.14);
+  --foreground: var(--ivory);
+  --muted: #c8d0c9;
+  --border: rgb(168 203 181 / 0.26);
+  --rim: rgb(168 203 181 / 0.2);
+  --accent: var(--mint);
+  --accent-foreground: var(--forest);
+  --highlight: var(--mint);
+  --highlight-foreground: var(--forest);
+  --hero: var(--forest);
+  --hero-2: #1c352d;
+  --income: var(--mint);
   --expense: #ffab96;
   --warning: #f1be58;
-  --chart-1: #e7d9cd;
-  --chart-2: #ff9177;
-  --chart-3: #75dac0;
-  --chart-4: #f1be58;
-  --chart-5: #9db7f5;
-  --chart-6: #8d7b70;
-  --stage: rgb(42 31 29 / 0.62);
-  --scene: radial-gradient(ellipse at 12% 8%, #6b5142, transparent 46%), radial-gradient(ellipse at 88% 22%, #6a3f2d, transparent 44%),
-    radial-gradient(ellipse at 70% 92%, #1f1411, transparent 55%), #40322b;
+  --chart-1: var(--mint);
+  --chart-2: var(--ivory);
+  --chart-3: #5f9377;
+  --chart-4: #d5e6dc;
+  --chart-5: #8b958f;
+  --chart-6: #5c655f;
+  --stage: rgb(37 43 40 / 0.6);
+  --scene: radial-gradient(ellipse at 10% 6%, #2f4a3f, transparent 46%), radial-gradient(ellipse at 90% 18%, #173d32, transparent 50%),
+    radial-gradient(ellipse at 75% 94%, #173d32, transparent 55%), #252b28;
   color-scheme: dark;
 }
 
@@ -95,6 +103,7 @@
 }
 
 @theme inline {
+  --color-white: var(--ivory); /* text on the green cards */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
@@ -171,12 +180,12 @@ body {
 .glass {
   border: 1px solid var(--rim);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.25), 0 8px 24px rgb(35 21 14 / 0.14);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.25), 0 8px 24px rgb(23 40 33 / 0.14);
   backdrop-filter: blur(16px) saturate(1.3);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
 }
 
-/* The warm backdrop every screen sits on. */
+/* The soft backdrop every screen sits on. */
 body::before {
   content: "";
   position: fixed;
@@ -195,7 +204,7 @@ body footer {
   border: 1px solid var(--rim);
   border-radius: 2.125rem;
   background: var(--stage);
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.3), 0 22px 72px rgb(35 21 14 / 0.22);
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.3), 0 22px 72px rgb(23 40 33 / 0.22);
   backdrop-filter: blur(12px) saturate(1.24);
   -webkit-backdrop-filter: blur(12px) saturate(1.24);
   padding: clamp(0.875rem, 2.4vw, 2.25rem);
@@ -203,7 +212,7 @@ body footer {
 [data-glass] .bg-surface.border:not(.border-expense),
 .form-card > form {
   border-color: var(--rim);
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.35), 0 6px 18px rgb(35 21 14 / 0.09);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.35), 0 6px 18px rgb(23 40 33 / 0.09);
 }
 [data-glass] h1 {
   font-size: clamp(2rem, 4vw, 3.25rem);
