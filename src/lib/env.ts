@@ -14,6 +14,8 @@ export const env = createEnv({
     // Google sign-in. Both set, or the button is not shown.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // Overrides the Android app's signing fingerprint (src/lib/android.ts).
+    ANDROID_CERT_SHA256: z.string().optional(),
     CRON_SECRET: z.string().min(16).optional(),
     // Shown in the Terms and Privacy Policy. Left unset, the pages say the details are not configured rather than inventing any.
     LEGAL_OPERATOR_NAME: z.string().min(2).max(120).optional(),
@@ -30,6 +32,7 @@ export const env = createEnv({
     ALLOWED_SIGNUP_EMAILS: process.env.ALLOWED_SIGNUP_EMAILS || undefined,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || undefined,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || undefined,
+    ANDROID_CERT_SHA256: process.env.ANDROID_CERT_SHA256 || undefined,
     CRON_SECRET: process.env.CRON_SECRET || undefined,
     LEGAL_OPERATOR_NAME: process.env.LEGAL_OPERATOR_NAME || undefined,
     LEGAL_CONTACT_EMAIL: process.env.LEGAL_CONTACT_EMAIL || undefined,

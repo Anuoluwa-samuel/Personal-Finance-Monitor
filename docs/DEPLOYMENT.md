@@ -84,6 +84,15 @@ authenticator and their backup codes, delete their row in `two_factor` and set `
 `ALLOWED_SIGNUP_EMAILS` applies to Google sign-ups too. A Google sign-in is not asked for the two-factor code; the Google
 account's own security applies.
 
+### Google sign-in and passkeys in the Android app
+
+- **Passkeys:** the site serves `/.well-known/assetlinks.json` and accepts the app's origin, both from the signing
+  certificate's SHA-256 in `src/lib/android.ts` (override with `ANDROID_CERT_SHA256`). A new keystore needs a new value.
+- **Google:** in the same Google Cloud project as the web client, add an **Android** OAuth client with package
+  `app.ispentit.mobile` and the certificate's SHA-1. The app is built with the *web* client ID in
+  `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (`eas.json`).
+- Show the fingerprints with `npx eas-cli@latest credentials -p android`.
+
 ### Migrations: rules
 
 - Migrations are SQL files in `src/db/migrations`, applied in order by `npm run db:migrate`, recorded in `drizzle.__drizzle_migrations`.

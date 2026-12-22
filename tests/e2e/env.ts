@@ -4,6 +4,8 @@ export const BASE_URL = `http://localhost:${E2E_PORT}`;
 export const DATABASE_URL = "postgres://ispentit:ispentit@localhost:54340/ispentit_e2e";
 export const BETTER_AUTH_SECRET = "e2e-only-secret-e2e-only-secret-0123456789";
 export const CRON_SECRET = "e2e-only-cron-secret-0123456789";
+/** Stands in for the Android app's signing certificate. */
+export const ANDROID_CERT_SHA256 = Array(32).fill("AB").join(":");
 export const PASSWORD = "correct-horse-battery";
 
 export const SERVER_ENV = {
@@ -12,6 +14,7 @@ export const SERVER_ENV = {
   BETTER_AUTH_URL: BASE_URL,
   EMAIL_FROM: "Ispentit <no-reply@localhost>",
   CRON_SECRET,
+  ANDROID_CERT_SHA256,
   // Not real: enough to show the button and build the address Google would be asked for.
   GOOGLE_CLIENT_ID: "e2e-client.apps.googleusercontent.com",
   GOOGLE_CLIENT_SECRET: "e2e-not-a-real-secret",

@@ -4,9 +4,14 @@ import { env } from "@/lib/env";
 
 const handlers = toNextJsHandler(auth);
 
-const CHALLENGE_HEADER = "x-two-factor-challenge";
-/** The name starts "__Secure-" in production. */
-const CHALLENGE_COOKIE = /(?:^|,\s*)((?:__Secure-)?better-auth\.two_factor)=([^;]+)/;
+/**
+ * Some sign-ins take two requests, linked by a short-lived signed cookie: the two-factor code step and passkeys.
+ * Names start "__Secure-" in production.
+ */
+const CHALLENGES = [
+  { header: "x-two-factor-challenge", cookie: "better-auth.two_factor" },
+  { header: "x-passkey-challenge", cookie: "better-auth.better-auth-passkey" },
+];
 
 /**
  * Every current browser sends Sec-Fetch-* headers, which page scripts cannot remove, and native apps do not send them.
@@ -14,16 +19,20 @@ const CHALLENGE_COOKIE = /(?:^|,\s*)((?:__Secure-)?better-auth\.two_factor)=([^;
 const isBrowser = (req: Request) => req.headers.has("sec-fetch-mode");
 
 /**
- * The phone app keeps no cookies, so the pending second step of a sign-in reaches it as a header, and it sends that
- * header back with the code. This turns it into the cookie the auth library expects. Only for requests that are not
- * from a browser and carry no cookie, so it cannot be used to skip the browser's origin check.
+ * The phone app keeps no cookies, so a challenge reaches it as a header, and it sends that header back with its answer.
+ * This turns it into the cookie the auth library expects. Only for requests that are not from a browser and carry no
+ * cookie, so it cannot be used to skip the browser's origin check.
  */
 async function withChallenge(req: Request) {
-  const challenge = req.headers.get(CHALLENGE_HEADER);
-  if (!challenge || isBrowser(req) || req.headers.has("cookie") || !/^[\w%.=+/-]{1,300}$/.test(challenge)) return req;
+  if (isBrowser(req) || req.headers.has("cookie")) return req;
+  const cookies = CHALLENGES.flatMap(({ header, cookie }) => {
+    const value = req.headers.get(header);
+    // Sent under both names: which one is read depends on whether the server marks its cookies secure.
+    return value && /^[\w%.=+/-]{1,300}$/.test(value) ? [`__Secure-${cookie}=${value}`, `${cookie}=${value}`] : [];
+  });
+  if (cookies.length === 0) return req;
   const headers = new Headers(req.headers);
-  // Sent under both names: which one is read depends on whether the server marks its cookies secure.
-  headers.set("cookie", `__Secure-better-auth.two_factor=${challenge}; better-auth.two_factor=${challenge}`);
+  headers.set("cookie", cookies.join("; "));
   headers.set("origin", new URL(env.BETTER_AUTH_URL).origin);
   return new Request(req.url, { method: req.method, headers, body: req.method === "GET" ? undefined : await req.text() });
 }
@@ -41,10 +50,14 @@ function guard(handler: (req: Request) => Promise<Response>) {
       safe.headers.delete("set-auth-token");
       return safe;
     }
-    const challenge = CHALLENGE_COOKIE.exec(res.headers.get("set-cookie") ?? "")?.[2];
-    if (!challenge) return res;
+    const setCookies = res.headers.get("set-cookie") ?? "";
+    const found = CHALLENGES.flatMap(({ header, cookie }) => {
+      const value = new RegExp(`(?:^|,\\s*)(?:__Secure-)?${cookie.replaceAll(".", "\\.")}=([^;,]+)`).exec(setCookies)?.[1];
+      return value ? [[header, value] as const] : [];
+    });
+    if (found.length === 0) return res;
     const forApp = new Response(res.body, res);
-    forApp.headers.set(CHALLENGE_HEADER, challenge);
+    for (const [header, value] of found) forApp.headers.set(header, value);
     return forApp;
   };
 }

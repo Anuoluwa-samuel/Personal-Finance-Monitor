@@ -7,6 +7,7 @@ import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { androidFingerprints, androidOrigin } from "@/lib/android";
 import { env } from "@/lib/env";
 import { googleEnabled } from "@/lib/google";
 import { after } from "next/server";
@@ -145,7 +146,8 @@ export const auth = betterAuth({
     passkey({
       rpID: new URL(env.BETTER_AUTH_URL).hostname,
       rpName: "Ispentit",
-      origin: new URL(env.BETTER_AUTH_URL).origin,
+      // The website, and the Android app signed with our certificate.
+      origin: [new URL(env.BETTER_AUTH_URL).origin, ...androidFingerprints(env.ANDROID_CERT_SHA256).map(androidOrigin)],
       // A passkey signs in on its own, so the device must check who is holding it (biometric or PIN).
       authenticatorSelection: { residentKey: "required", userVerification: "required" },
     }),
