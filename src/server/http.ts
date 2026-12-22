@@ -23,6 +23,12 @@ function assertSameOrigin(req: Request) {
   }
 }
 
+/**
+ * A request that authenticates only with a bearer token (the phone app). No browser attaches that header by itself and
+ * no CORS is allowed, so there is nothing to forge. Any cookie at all puts the request back under the origin check.
+ */
+const isTokenOnly = (req: Request) => !req.headers.has("cookie") && /^bearer /i.test(req.headers.get("authorization") ?? "");
+
 export async function readJson(req: Request): Promise<unknown> {
   const declared = Number(req.headers.get("content-length") ?? 0);
   if (declared > MAX_BODY_BYTES) throw new AppError("VALIDATION", "Request body is too large");
@@ -42,7 +48,7 @@ export async function handle(
   opts: { mutating: boolean },
 ): Promise<Response> {
   try {
-    if (opts.mutating) assertSameOrigin(req);
+    if (opts.mutating && !isTokenOnly(req)) assertSameOrigin(req);
     const userId = await requireUserId();
     if (opts.mutating) await limit(`api:${userId}:mutate`, LIMITS.mutate.max, LIMITS.mutate.windowSeconds);
     return await fn(userId);

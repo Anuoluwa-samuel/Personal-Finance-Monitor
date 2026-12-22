@@ -9,6 +9,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/lib/env";
 import { after } from "next/server";
+import { bearer } from "better-auth/plugins/bearer";
 import { sendMail } from "@/lib/mailer";
 import { signupAllowed } from "@/lib/signup";
 import { hit } from "@/server/rate-limit";
@@ -129,6 +130,8 @@ export const auth = betterAuth({
       // A passkey signs in on its own, so the device must check who is holding it (biometric or PIN).
       authenticatorSelection: { residentKey: "required", userVerification: "required" },
     }),
+    // Lets the phone app send its session as "Authorization: Bearer <token>". Unsigned tokens are ignored.
+    bearer({ requireSignature: true }),
     // Must be last so Server Actions can set session cookies.
     nextCookies(),
   ],
