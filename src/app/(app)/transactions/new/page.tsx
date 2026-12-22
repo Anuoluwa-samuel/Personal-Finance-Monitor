@@ -14,9 +14,9 @@ export default async function NewTransactionPage() {
   const userId = await requireUserId();
   const [categories, prefs, accounts] = await Promise.all([listUsableCategories(userId), getPreferences(userId), listUsableAccounts(userId)]);
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="form-card mx-auto max-w-lg space-y-5">
       <Link href="/transactions" className="text-sm underline">← Transactions</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Add transaction</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Add transaction</h1>
       <TransactionForm
         action={createTransactionAction}
         categories={categories}

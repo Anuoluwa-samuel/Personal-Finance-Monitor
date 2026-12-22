@@ -13,9 +13,9 @@ export default async function EditCategoryPage({ params }: PageProps<"/categorie
   const c = (await listCategories(userId)).find((x) => x.id === id);
   if (!c || c.isSystem) notFound();
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="form-card mx-auto max-w-lg space-y-5">
       <Link href="/categories" className="text-sm underline">← Categories</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit category</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Edit category</h1>
       <p className="text-muted">The type ({c.type}) cannot be changed, because that would change the meaning of past transactions.</p>
       <CategoryForm
         action={updateCategoryAction.bind(null, c.id)}

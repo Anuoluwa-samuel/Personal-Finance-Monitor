@@ -21,9 +21,9 @@ export default async function EditBudgetPage({ params }: PageProps<"/budgets/[id
   // Categories archived after a line was added stay selectable so the line can be kept.
   const extra = b.lines.filter((l) => !usable.some((c) => c.id === l.categoryId)).map((l) => ({ id: l.categoryId, name: `${l.categoryName} (archived)` }));
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="form-card mx-auto max-w-2xl space-y-5">
       <Link href={`/budgets/${b.id}`} className="text-sm underline">← Back to budget</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit budget</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Edit budget</h1>
       <BudgetForm
         action={updateBudgetAction.bind(null, b.id)}
         categories={[...usable, ...extra]}

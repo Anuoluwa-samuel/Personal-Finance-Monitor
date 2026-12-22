@@ -5,6 +5,8 @@ import { ContributionForm } from "@/components/goals/contribution-form";
 import { GoalProgress } from "@/components/goals/goal-progress";
 import { DeleteButton } from "@/components/transactions/delete-button";
 import { secondaryButtonClass } from "@/components/ui/field";
+import { Badge, cardClass } from "@/components/ui/page";
+import { Ring } from "@/components/ui/ring";
 import { AppError } from "@/lib/errors";
 import { formatDay, money } from "@/lib/format";
 import { daysBetween, todayIn } from "@/server/domain/periods";
@@ -36,12 +38,12 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
   const active = g.status === "active";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <Link href="/goals" className="text-sm underline">← Savings goals</Link>
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-3xl font-semibold tracking-tight">
           {g.name}
-          {g.status !== "active" ? <span className="ml-2 rounded border border-border px-1.5 py-0.5 text-xs font-normal text-muted">{g.status === "completed" ? "Completed" : "Archived"}</span> : null}
+          {g.status !== "active" ? <Badge>{g.status === "completed" ? "Completed" : "Archived"}</Badge> : null}
         </h1>
         {g.targetDate ? (
           <p className="text-muted">
@@ -51,7 +53,12 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
         ) : null}
       </header>
 
-      <section aria-label="Progress" className="space-y-2 rounded-lg border border-border bg-surface p-4">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="min-w-0 space-y-4">
+      <section aria-label="Progress" className={`${cardClass} space-y-4`}>
+        <div className="flex justify-center">
+          <Ring percent={g.progress.percent} color={g.progress.reached ? "var(--chart-2)" : "var(--accent)"} size={176} />
+        </div>
         <GoalProgress goal={g} />
         <p className="text-sm text-muted">
           Includes {money(g.startingAmount)} you had already saved and {money(g.progress.contributed)} in contributions. These are
@@ -76,8 +83,10 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
         />
       </div>
 
+        </div>
+
       {active ? (
-        <section aria-labelledby="add" className="space-y-3 rounded-lg border border-border bg-surface p-4">
+        <section aria-labelledby="add" className="space-y-3 rounded-lg border border-border bg-surface p-5">
           <h2 id="add" className="text-lg font-semibold">Record a contribution</h2>
           {g.progress.reached ? (
             <p className="text-muted">This goal has reached its target. Mark it complete, or edit the target to keep going.</p>
@@ -90,7 +99,9 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
         </section>
       ) : null}
 
-      <section aria-labelledby="hist" className="rounded-lg border border-border bg-surface p-4">
+      </div>
+
+      <section aria-labelledby="hist" className={cardClass}>
         <h2 id="hist" className="text-lg font-semibold">Contribution history</h2>
         {g.contributions.length === 0 ? (
           <p className="py-6 text-muted">No contributions recorded yet.</p>

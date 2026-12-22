@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { BudgetProgress } from "@/components/budgets/budget-progress";
 import { DeleteButton } from "@/components/transactions/delete-button";
 import { secondaryButtonClass } from "@/components/ui/field";
+import { cardClass } from "@/components/ui/page";
+import { Ring } from "@/components/ui/ring";
 import { AppError } from "@/lib/errors";
 import { formatMonthLong, money } from "@/lib/format";
 import { getBudget } from "@/server/budgets";
@@ -19,22 +21,29 @@ export default async function BudgetPage({ params }: PageProps<"/budgets/[id]">)
     throw e;
   });
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Link href="/budgets" className="text-sm underline">← Budgets</Link>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {formatMonthLong(b.month)} budget
-          {b.archived ? <span className="ml-2 rounded border border-border px-1.5 py-0.5 text-xs font-normal text-muted">Archived</span> : null}
-        </h1>
-        <p className="text-muted">
-          Total spent in the month: <strong className="text-foreground">{money(b.totalSpent)}</strong> (all expense categories; income is never counted).
-        </p>
+      <header className="flex flex-wrap items-center justify-between gap-5 rounded-lg bg-gradient-to-br from-hero to-hero-2 p-6 text-white">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {formatMonthLong(b.month)} budget
+            {b.archived ? <span className="ml-2 rounded-full bg-highlight px-2.5 py-0.5 align-middle text-xs font-medium text-highlight-foreground">Archived</span> : null}
+          </h1>
+          <p className="max-w-prose text-white/85">
+            Total spent in the month: <strong className="text-2xl text-white">{money(b.totalSpent)}</strong> (all expense categories; income is never counted).
+          </p>
+        </div>
+        {b.overall ? <Ring percent={b.overall.percent} color="var(--highlight)" size={120} /> : null}
       </header>
 
-      <section className="space-y-5 rounded-lg border border-border bg-surface p-4" aria-label="Progress">
-        {b.overall ? <BudgetProgress label="Overall" p={b.overall} /> : <p className="text-sm text-muted">No overall limit. Only the category limits below apply.</p>}
+      <section className="grid gap-4 sm:grid-cols-2" aria-label="Progress">
+        <div className={`${cardClass} sm:col-span-2`}>
+          {b.overall ? <BudgetProgress label="Overall" p={b.overall} /> : <p className="text-sm text-muted">No overall limit. Only the category limits below apply.</p>}
+        </div>
         {b.lines.map((l) => (
-          <BudgetProgress key={l.categoryId} label={l.categoryArchived ? `${l.categoryName} (archived)` : l.categoryName} p={l} />
+          <div key={l.categoryId} className={cardClass}>
+            <BudgetProgress label={l.categoryArchived ? `${l.categoryName} (archived)` : l.categoryName} p={l} />
+          </div>
         ))}
       </section>
 

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { DeleteButton } from "@/components/transactions/delete-button";
 import { buttonClass, inputClass, secondaryButtonClass } from "@/components/ui/field";
 import { formatDay, money } from "@/lib/format";
+import { ArrowDownLeft, ArrowUpRight, Repeat } from "lucide-react";
+import { Badge, cardClass, EmptyState, PageHeader } from "@/components/ui/page";
 import { generateOccurrences, listPending, listRules } from "@/server/recurring";
 import { requireUserId } from "@/server/session";
 import { confirmOccurrenceAction, deleteRuleAction, pauseRuleAction, resumeRuleAction, skipOccurrenceAction } from "./actions";
@@ -17,28 +19,31 @@ export default async function RecurringPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Recurring</h1>
-          <p className="max-w-prose text-muted">
+      <PageHeader
+        title="Recurring"
+        description={
+          <>
             Rules for things that repeat. When one falls due it appears below as <strong>planned</strong>. Planned items are not counted in your
             totals, budgets or balance until you confirm them, because a date passing does not mean the money moved.
-          </p>
-        </div>
-        <Link href="/recurring/new" className={buttonClass}>New rule</Link>
-      </header>
+          </>
+        }
+        actions={<Link href="/recurring/new" className={buttonClass}>New rule</Link>}
+      />
 
       <section aria-labelledby="due" className="space-y-3">
         <h2 id="due" className="text-lg font-semibold">Waiting for you ({pending.length})</h2>
         {pending.length === 0 ? (
-          <p className="text-muted">Nothing is waiting. Planned items appear here when a rule falls due.</p>
+          <EmptyState title="Nothing is waiting.">Planned items appear here when a rule falls due.</EmptyState>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid items-start gap-4 xl:grid-cols-2">
             {pending.map((p) => (
-              <li key={p.id} className="space-y-3 rounded-lg border border-border bg-surface p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-medium">{p.description} <span className="font-normal text-muted">· {p.categoryName} · planned for {formatDay(p.scheduledFor)}</span></p>
-                  <p className={`tabular-nums ${p.kind === "income" ? "text-income" : "text-expense"}`}>{p.kind === "income" ? "+" : "−"}{money(p.amount)}</p>
+              <li key={p.id} className={`${cardClass} space-y-4`}>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${p.kind === "income" ? "bg-highlight text-highlight-foreground" : "bg-sidebar"}`}>
+                    {p.kind === "income" ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
+                  </span>
+                  <p className="min-w-0 flex-1 font-medium">{p.description} <span className="block text-sm font-normal text-muted">{p.categoryName} · planned for {formatDay(p.scheduledFor)}</span></p>
+                  <p className={`text-lg font-semibold tabular-nums ${p.kind === "income" ? "text-income" : "text-expense"}`}>{p.kind === "income" ? "+" : "−"}{money(p.amount)}</p>
                 </div>
                 <form action={confirmOccurrenceAction.bind(null, p.id)} className="flex flex-wrap items-end gap-3">
                   <div className="space-y-1">
@@ -63,14 +68,15 @@ export default async function RecurringPage() {
       <section aria-labelledby="rules" className="space-y-3">
         <h2 id="rules" className="text-lg font-semibold">Rules</h2>
         {rules.length === 0 ? (
-          <p className="text-muted">No recurring rules yet. Examples: rent, salary, a subscription.</p>
+          <EmptyState title="No recurring rules yet.">Examples: rent, salary, a subscription.</EmptyState>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {rules.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <div>
+              <li key={r.id} className="flex flex-wrap items-center gap-3 p-5">
+                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sidebar"><Repeat size={18} /></span>
+                <div className="min-w-0 flex-1">
                   <p className="font-medium">
-                    {r.description} {r.status === "paused" ? <span className="ml-1 rounded border border-border px-1.5 py-0.5 text-xs font-normal">Paused</span> : null}
+                    {r.description} {r.status === "paused" ? <Badge>Paused</Badge> : null}
                   </p>
                   <p className="text-sm text-muted">
                     {r.kind === "income" ? "Income" : "Expense"} {money(r.amount)} · {every(r.frequency, r.intervalCount)} from {formatDay(r.startDate)}

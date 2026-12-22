@@ -17,9 +17,9 @@ export default async function EditGoalPage({ params }: PageProps<"/goals/[id]/ed
   });
   if (g.status !== "active") notFound();
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="form-card mx-auto max-w-lg space-y-5">
       <Link href={`/goals/${g.id}`} className="text-sm underline">← Back to goal</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit savings goal</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Edit savings goal</h1>
       <GoalForm
         action={updateGoalAction.bind(null, g.id)}
         initial={{ name: g.name, target: g.target, startingAmount: g.startingAmount === "0.00" ? "" : g.startingAmount, targetDate: g.targetDate ?? "" }}

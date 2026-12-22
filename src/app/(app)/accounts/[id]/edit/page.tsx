@@ -13,9 +13,9 @@ export default async function EditAccountPage({ params }: PageProps<"/accounts/[
   const a = (await listAccounts(userId)).find((x) => x.id === id);
   if (!a || a.archived) notFound();
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="form-card mx-auto max-w-lg space-y-5">
       <Link href="/accounts" className="text-sm underline">← Accounts</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit account</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Edit account</h1>
       <AccountForm action={updateAccountAction.bind(null, a.id)} initial={{ name: a.name, openingBalance: a.openingBalance === "0.00" ? "" : a.openingBalance }} submitLabel="Save changes" cancelHref="/accounts" />
     </div>
   );

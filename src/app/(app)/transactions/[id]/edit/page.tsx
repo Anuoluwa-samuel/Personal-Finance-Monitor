@@ -25,9 +25,9 @@ export default async function EditTransactionPage({ params }: PageProps<"/transa
     ? usable
     : [...usable, { id: t.categoryId, name: `${t.categoryName} (archived)`, type: t.kind, isSystem: false }];
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="form-card mx-auto max-w-lg space-y-5">
       <Link href={`/transactions/${t.id}`} className="text-sm underline">← Back to transaction</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit transaction</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Edit transaction</h1>
       <TransactionForm
         action={updateTransactionAction.bind(null, t.id)}
         categories={categories}

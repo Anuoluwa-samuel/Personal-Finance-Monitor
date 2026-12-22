@@ -4,10 +4,10 @@ export const inputClass =
   "block w-full rounded-md border border-border bg-surface px-3 py-2.5 text-base text-foreground placeholder:text-muted min-h-11";
 
 export const buttonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 py-2 text-base font-medium text-accent-foreground disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 py-2 text-base font-medium text-accent-foreground disabled:opacity-60";
 
 export const secondaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-surface px-4 py-2 text-base font-medium text-foreground";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-5 py-2 text-base font-medium text-foreground";
 
 export function Field({
   label,

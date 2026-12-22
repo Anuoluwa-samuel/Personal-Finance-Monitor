@@ -20,15 +20,16 @@ test("no screen scrolls sideways at phone width", async ({ page }) => {
   }
 });
 
-test("the navigation collapses into a menu that opens, navigates and closes", async ({ page }) => {
+test("a tab bar holds the main screens and a menu opens the rest, navigates and closes", async ({ page }) => {
   await newVerifiedUser(page, "menu");
   const menu = page.getByRole("button", { name: "Menu" });
   await expect(menu).toBeVisible();
-  await expect(page.getByRole("link", { name: "Budgets", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Budgets", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Recurring", exact: true })).toBeHidden();
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("link", { name: "Budgets", exact: true }).click();
-  await expect(page).toHaveURL(/\/budgets$/);
+  await page.getByRole("link", { name: "Recurring", exact: true }).click();
+  await expect(page).toHaveURL(/\/recurring$/);
   await expect(menu).toHaveAttribute("aria-expanded", "false"); // closes on navigation
   await menu.click();
   await page.keyboard.press("Escape");
@@ -50,7 +51,7 @@ test("form controls and buttons are comfortably tappable (at least 44px high)", 
   }
 });
 
-test("a transaction can be added with the phone keyboard-sized viewport and the table scrolls inside its own container", async ({ page }) => {
+test("a transaction can be added with the phone keyboard-sized viewport and the list fits the screen", async ({ page }) => {
   await newVerifiedUser(page, "add");
   await page.goto("/transactions/new");
   await page.getByLabel("Amount (NGN)").fill("1234.56");
@@ -58,7 +59,8 @@ test("a transaction can be added with the phone keyboard-sized viewport and the 
   await page.getByLabel("Category").selectOption({ label: "Food and groceries" });
   await page.getByRole("button", { name: "Save transaction" }).click();
   await expect(page.getByRole("link", { name: "Mobile coffee", exact: true })).toBeVisible();
-  const scroller = page.locator("main div.overflow-x-auto").first();
-  expect(await scroller.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true); // wide table scrolls within its box
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true); // not the page
+  const list = page.locator("main div.overflow-x-auto").first();
+  expect(await list.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true); // two columns on a phone: nothing to scroll
+  await expect(page.getByRole("columnheader", { name: "Account" })).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

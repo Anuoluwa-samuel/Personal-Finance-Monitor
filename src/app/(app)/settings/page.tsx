@@ -14,28 +14,28 @@ export default async function SettingsPage() {
   const zones = Intl.supportedValuesOf("timeZone");
   const timezones = zones.includes(prefs.timezone) ? zones : [prefs.timezone, ...zones];
   return (
-    <div className="mx-auto max-w-2xl space-y-10">
+    <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
         <p className="text-muted">Signed in as {user.email}.</p>
       </header>
 
-      <section aria-labelledby="prefs" className="space-y-3">
+      <section aria-labelledby="prefs" className="space-y-3 rounded-lg border border-border bg-surface p-5">
         <h2 id="prefs" className="text-lg font-semibold">Profile and preferences</h2>
         <PreferencesForm initial={{ name: user.name, timezone: prefs.timezone, theme }} timezones={timezones} />
       </section>
 
-      <section aria-labelledby="pw" className="space-y-3">
+      <section aria-labelledby="pw" className="space-y-3 rounded-lg border border-border bg-surface p-5">
         <h2 id="pw" className="text-lg font-semibold">Password</h2>
         <PasswordForm />
       </section>
 
-      <section aria-labelledby="dev" className="space-y-3">
+      <section aria-labelledby="dev" className="space-y-3 rounded-lg border border-border bg-surface p-5">
         <h2 id="dev" className="text-lg font-semibold">Signed-in devices</h2>
         <SessionsList />
       </section>
 
-      <section aria-labelledby="data" className="space-y-3">
+      <section aria-labelledby="data" className="space-y-3 rounded-lg border border-border bg-surface p-5">
         <h2 id="data" className="text-lg font-semibold">Your data</h2>
         <p className="text-muted">
           Your records belong to you. You can {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a file download, not a page */}
@@ -45,7 +45,7 @@ export default async function SettingsPage() {
         </p>
       </section>
 
-      <section aria-labelledby="danger" className="space-y-3 rounded-lg border border-expense p-4">
+      <section aria-labelledby="danger" className="space-y-3 rounded-lg border border-expense bg-surface p-5">
         <h2 id="danger" className="text-lg font-semibold">Delete account</h2>
         <p className="text-muted">Permanently delete your account and all of your data.</p>
         <DeleteAccount email={user.email} />

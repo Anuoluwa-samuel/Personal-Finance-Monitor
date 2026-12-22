@@ -15,9 +15,9 @@ const PROBLEMS: Record<string, string> = {
 export default async function ImportPage({ searchParams }: PageProps<"/transactions/import">) {
   const { problem } = await searchParams;
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="form-card mx-auto max-w-3xl space-y-5">
       <Link href="/transactions" className="text-sm underline">← Transactions</Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Import transactions from CSV</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Import transactions from CSV</h1>
       {typeof problem === "string" && problem in PROBLEMS ? <FormMessage kind="error">{PROBLEMS[problem]}</FormMessage> : null}
       <section className="space-y-2 text-sm text-muted">
         <p>
