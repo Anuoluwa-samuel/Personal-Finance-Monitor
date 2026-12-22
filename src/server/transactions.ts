@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, ilike, gte, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { category, moneyAccount, transactions } from "@/db/schema";
+import type { CategoryHistory } from "@/lib/category-suggestion";
 import { AppError, notFound } from "@/lib/errors";
 import {
   createTransactionSchema,
@@ -268,4 +269,20 @@ export async function listUsableCategories(userId: string) {
     .from(category)
     .where(and(isNull(category.archivedAt), or(isNull(category.userId), eq(category.userId, userId))))
     .orderBy(asc(category.type), asc(category.name));
+}
+
+/** What the person filed under which category lately, newest first and once per description, for suggestions. */
+export async function listCategoryHistory(userId: string): Promise<CategoryHistory[]> {
+  const rows = await db
+    .select({ description: transactions.description, kind: transactions.kind, categoryId: transactions.categoryId })
+    .from(transactions)
+    .innerJoin(category, eq(category.id, transactions.categoryId))
+    .where(and(eq(transactions.userId, userId), isNull(category.archivedAt)))
+    .orderBy(desc(transactions.transactionDate), desc(transactions.createdAt))
+    .limit(500);
+  const seen = new Set<string>();
+  return rows.filter((r) => {
+    const key = `${r.kind}:${r.description.trim().toLowerCase()}`;
+    return !seen.has(key) && Boolean(seen.add(key));
+  });
 }

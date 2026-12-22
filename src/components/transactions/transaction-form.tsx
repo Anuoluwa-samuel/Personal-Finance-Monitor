@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { buttonClass, FormMessage, inputClass, secondaryButtonClass } from "@/components/ui/field";
 import { readBankAlert } from "@/lib/bank-alert";
+import { suggestCategory, type CategoryHistory } from "@/lib/category-suggestion";
 import type { FormState } from "@/server/form";
 
 export type CategoryOption = { id: string; name: string; type: "income" | "expense" };
@@ -25,6 +26,7 @@ export function TransactionForm({
   submitLabel,
   cancelHref,
   idempotencyKey,
+  history = [],
 }: {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
   categories: CategoryOption[];
@@ -34,12 +36,18 @@ export function TransactionForm({
   cancelHref: string;
   /** Present only when creating: makes an accidental double submit safe. */
   idempotencyKey?: string;
+  /** Past entries to suggest a category from. Given only when creating. */
+  history?: CategoryHistory[];
 }) {
   const [state, formAction, pending] = useActionState(action, null);
   const v = state?.values ?? initial;
   const [kind, setKind] = useState<"income" | "expense">((v.kind as "income" | "expense") || "expense");
   const [categoryId, setCategoryId] = useState(v.categoryId);
   const options = categories.filter((c) => c.type === kind);
+  const [typed, setTyped] = useState(v.description);
+  // A suggestion fills the box only until the person chooses a category themselves.
+  const suggestion = categoryId ? null : suggestCategory(history, typed, kind);
+  const suggested = options.some((c) => c.id === suggestion) ? suggestion : null;
   const err = state?.fields ?? {};
   const formRef = useRef<HTMLFormElement>(null);
   const [alertNote, setAlertNote] = useState("");
@@ -59,8 +67,9 @@ export function TransactionForm({
     };
     set("amount", found.amount);
     set("description", found.description);
+    if (found.description) setTyped(found.description);
     set("transactionDate", found.date);
-    setAlertNote("Filled in from the alert. Check it, choose a category, then save.");
+    setAlertNote("Filled in from the alert. Check it, check the category, then save.");
   }
 
   const field = (name: string) => ({
@@ -126,7 +135,7 @@ export function TransactionForm({
         <label htmlFor="description" className="block text-sm font-medium">
           Description
         </label>
-        <input id="description" name="description" maxLength={200} defaultValue={v.description} className={inputClass} required {...field("description")} />
+        <input id="description" name="description" maxLength={200} defaultValue={v.description} onChange={(e) => setTyped(e.target.value)} className={inputClass} required {...field("description")} />
         {errorText("description")}
       </div>
 
@@ -134,7 +143,7 @@ export function TransactionForm({
         <label htmlFor="categoryId" className="block text-sm font-medium">
           Category
         </label>
-        <select id="categoryId" name="categoryId" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass} required {...field("categoryId")}>
+        <select id="categoryId" name="categoryId" value={categoryId || suggested || ""} onChange={(e) => setCategoryId(e.target.value)} className={inputClass} required {...field("categoryId")}>
           <option value="">Choose a category</option>
           {options.map((c) => (
             <option key={c.id} value={c.id}>
@@ -142,6 +151,7 @@ export function TransactionForm({
             </option>
           ))}
         </select>
+        {suggested ? <p className="text-sm text-muted">Suggested from your past entries.</p> : null}
         {errorText("categoryId")}
       </div>
 
