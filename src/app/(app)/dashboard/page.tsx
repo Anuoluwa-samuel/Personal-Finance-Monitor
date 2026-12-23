@@ -10,6 +10,8 @@ import { todayIn } from "@/server/domain/periods";
 import { formatMonthLong } from "@/lib/format";
 import { getHabits } from "@/server/habits";
 import { HabitsCard } from "@/components/dashboard/habits";
+import { getInsights } from "@/server/insights";
+import { InsightsCard } from "@/components/dashboard/insights";
 import { countPending, generateOccurrences } from "@/server/recurring";
 import { getSavingsSummary } from "@/server/savings";
 import { GoalProgress } from "@/components/goals/goal-progress";
@@ -46,6 +48,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const currentBudget = await getActiveBudgetForMonth(userId, thisMonth);
   const safe = await getSafeToSpend(userId, thisMonth);
   const habits = await getHabits(userId, thisMonth);
+  const insightList = await getInsights(userId, thisMonth, data.currency);
   await generateOccurrences({ userId });
   const waiting = await countPending(userId);
   const savings = await getSavingsSummary(userId, data.period.from, data.period.to);
@@ -82,6 +85,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <HabitsCard habits={habits} />
         </div>
       ) : null}
+
+      <InsightsCard items={insightList} />
 
       <PeriodFilter active={period.preset} from={period.from} to={period.to} />
       {notice ? <FormMessage kind="error">{notice} Showing this month instead.</FormMessage> : null}

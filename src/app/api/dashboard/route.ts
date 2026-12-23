@@ -4,6 +4,7 @@ import { decimalToMinor, type CurrencyCode } from "@/server/domain/money";
 import { addDays, addMonths, lastOfMonth, todayIn } from "@/server/domain/periods";
 import { handle, json } from "@/server/http";
 import { getHabits } from "@/server/habits";
+import { getInsights } from "@/server/insights";
 import { countPending, generateOccurrences } from "@/server/recurring";
 
 /**
@@ -32,7 +33,8 @@ export function GET(req: Request) {
       const waiting = await countPending(userId);
       const safeToSpend = await getSafeToSpend(userId, today);
       const habits = await getHabits(userId, today);
-      return json({ habits, safeToSpend, currency, today, period, totals, recordedBalance, expenseByCategory, monthly, change, waiting });
+      const insights = await getInsights(userId, today, currency);
+      return json({ insights, habits, safeToSpend, currency, today, period, totals, recordedBalance, expenseByCategory, monthly, change, waiting });
     },
     { mutating: false },
   );
