@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <li><strong>Account details:</strong> your name and email address, and a one-way hash of your password. We never store your password in readable form.</li>
           <li>
             <strong>Records you enter:</strong> transactions (amount, date, description, category, optional notes and account), categories, budgets, savings goals and
-            contributions, accounts, opening balances and transfers between them, and recurring rules. Amounts and descriptions are exactly what you type; we do not read them from your bank.
+            contributions, accounts, opening balances and transfers between them, debts and loans (including the names you give), and recurring rules. Amounts and descriptions are exactly what you type; we do not read them from your bank.
           </li>
           <li>
             <strong>Passkeys (if you add one):</strong> the public key, a credential identifier, the name you give it, the type of device and when it was added. The private

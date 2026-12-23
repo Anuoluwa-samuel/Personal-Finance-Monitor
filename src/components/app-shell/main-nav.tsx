@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, LayoutDashboard, Menu, PieChart, Repeat, Settings, Tags, Target, Wallet, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, HandCoins, LayoutDashboard, Menu, PieChart, Repeat, Settings, Tags, Target, Wallet, X, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; Icon: LucideIcon };
 
@@ -17,6 +17,7 @@ const PRIMARY: Item[] = [
 const SECONDARY: Item[] = [
   { href: "/recurring", label: "Recurring", Icon: Repeat },
   { href: "/accounts", label: "Accounts", Icon: Wallet },
+  { href: "/debts", label: "Debts", Icon: HandCoins },
   { href: "/categories", label: "Categories", Icon: Tags },
   { href: "/settings", label: "Settings", Icon: Settings },
 ];

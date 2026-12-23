@@ -22,6 +22,7 @@ export const flowType = pgEnum("flow_type", ["income", "expense"]);
 export const recurringFrequency = pgEnum("recurring_frequency", ["weekly", "monthly", "yearly"]);
 export const recurringStatus = pgEnum("recurring_status", ["active", "paused"]);
 export const occurrenceStatus = pgEnum("occurrence_status", ["pending", "posted", "skipped"]);
+export const debtDirection = pgEnum("debt_direction", ["owed_to_me", "i_owe"]);
 export const goalStatus = pgEnum("goal_status", ["active", "completed", "archived"]);
 
 /**
@@ -393,4 +394,41 @@ export const moneyTransfer = pgTable(
     uniqueIndex("money_transfer_user_idem_uq").on(t.userId, t.idempotencyKey),
     index("money_transfer_user_date_idx").on(t.userId, t.transferDate.desc()),
   ],
+);
+
+/** Money lent or borrowed. A record to keep track: it changes no balance and is not income or spending. */
+export const debt = pgTable(
+  "debt",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    direction: debtDirection("direction").notNull(),
+    person: varchar("person", { length: 60 }).notNull(),
+    amount: numeric("amount", { precision: 18, scale: 4 }).notNull(),
+    debtDate: date("debt_date", { mode: "string" }).notNull(),
+    dueDate: date("due_date", { mode: "string" }),
+    note: varchar("note", { length: 200 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check("debt_amount_range", sql`${t.amount} > 0 and ${t.amount} < 1000000000000`),
+    check("debt_person_nonblank", sql`length(btrim(${t.person})) > 0`),
+    index("debt_user_idx").on(t.userId, t.debtDate.desc()),
+  ],
+);
+
+export const debtRepayment = pgTable(
+  "debt_repayment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    debtId: uuid("debt_id")
+      .notNull()
+      .references(() => debt.id, { onDelete: "cascade" }),
+    amount: numeric("amount", { precision: 18, scale: 4 }).notNull(),
+    paidDate: date("paid_date", { mode: "string" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [check("debt_repayment_amount_positive", sql`${t.amount} > 0`), index("debt_repayment_debt_idx").on(t.debtId)],
 );
