@@ -8,6 +8,8 @@ import { SafeToSpendCard } from "@/components/dashboard/safe-to-spend";
 import { BudgetProgress } from "@/components/budgets/budget-progress";
 import { todayIn } from "@/server/domain/periods";
 import { formatMonthLong } from "@/lib/format";
+import { getHabits } from "@/server/habits";
+import { HabitsCard } from "@/components/dashboard/habits";
 import { countPending, generateOccurrences } from "@/server/recurring";
 import { getSavingsSummary } from "@/server/savings";
 import { GoalProgress } from "@/components/goals/goal-progress";
@@ -43,6 +45,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const thisMonth = todayIn(data.timezone, new Date());
   const currentBudget = await getActiveBudgetForMonth(userId, thisMonth);
   const safe = await getSafeToSpend(userId, thisMonth);
+  const habits = await getHabits(userId, thisMonth);
   await generateOccurrences({ userId });
   const waiting = await countPending(userId);
   const savings = await getSavingsSummary(userId, data.period.from, data.period.to);
@@ -73,7 +76,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </p>
       </header>
 
-      {hasAnyData ? <SafeToSpendCard safe={safe} currency={currency} /> : null}
+      {hasAnyData ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SafeToSpendCard safe={safe} currency={currency} />
+          <HabitsCard habits={habits} />
+        </div>
+      ) : null}
 
       <PeriodFilter active={period.preset} from={period.from} to={period.to} />
       {notice ? <FormMessage kind="error">{notice} Showing this month instead.</FormMessage> : null}

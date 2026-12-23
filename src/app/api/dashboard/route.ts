@@ -3,6 +3,7 @@ import { getSafeToSpend } from "@/server/budgets";
 import { decimalToMinor, type CurrencyCode } from "@/server/domain/money";
 import { addDays, addMonths, lastOfMonth, todayIn } from "@/server/domain/periods";
 import { handle, json } from "@/server/http";
+import { getHabits } from "@/server/habits";
 import { countPending, generateOccurrences } from "@/server/recurring";
 
 /**
@@ -30,7 +31,8 @@ export function GET(req: Request) {
       await generateOccurrences({ userId });
       const waiting = await countPending(userId);
       const safeToSpend = await getSafeToSpend(userId, today);
-      return json({ safeToSpend, currency, today, period, totals, recordedBalance, expenseByCategory, monthly, change, waiting });
+      const habits = await getHabits(userId, today);
+      return json({ habits, safeToSpend, currency, today, period, totals, recordedBalance, expenseByCategory, monthly, change, waiting });
     },
     { mutating: false },
   );
