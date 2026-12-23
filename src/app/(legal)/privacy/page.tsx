@@ -20,6 +20,7 @@ export default function PrivacyPage() {
       <section aria-labelledby="collect">
         <h2 id="collect">What we collect</h2>
         <ul>
+          <li><strong>On your phone:</strong> the Android app keeps a copy of your recent figures, and entries you record while offline, in its own private storage until you log out.</li>
           <li><strong>Account details:</strong> your name and email address, and a one-way hash of your password. We never store your password in readable form.</li>
           <li>
             <strong>Records you enter:</strong> transactions (amount, date, description, category, optional notes and account), categories, budgets, savings goals and
