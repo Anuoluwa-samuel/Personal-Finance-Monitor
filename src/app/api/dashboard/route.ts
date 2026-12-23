@@ -1,4 +1,5 @@
 import { getDashboard } from "@/server/analytics";
+import { getSafeToSpend } from "@/server/budgets";
 import { decimalToMinor, type CurrencyCode } from "@/server/domain/money";
 import { addDays, addMonths, lastOfMonth, todayIn } from "@/server/domain/periods";
 import { handle, json } from "@/server/http";
@@ -28,7 +29,8 @@ export function GET(req: Request) {
       }
       await generateOccurrences({ userId });
       const waiting = await countPending(userId);
-      return json({ currency, today, period, totals, recordedBalance, expenseByCategory, monthly, change, waiting });
+      const safeToSpend = await getSafeToSpend(userId, today);
+      return json({ safeToSpend, currency, today, period, totals, recordedBalance, expenseByCategory, monthly, change, waiting });
     },
     { mutating: false },
   );

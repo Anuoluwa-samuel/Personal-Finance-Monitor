@@ -33,3 +33,14 @@ export function monthToFirstDay(value: string): string | null {
   const y = Number(m[1]);
   return y >= 2000 && y <= 2100 ? `${value}-01` : null;
 }
+
+/**
+ * What can still be spent today without going over the month's limit, all amounts in minor units. The month's money
+ * that was unspent this morning is shared equally over the days left (today included), less what today has used.
+ */
+export function safeToSpendToday(limit: bigint, spentThisMonth: bigint, spentToday: bigint, daysLeft: number): bigint {
+  const left = limit - spentThisMonth;
+  const share = (left + spentToday) / BigInt(daysLeft) - spentToday;
+  const safe = share < left ? share : left;
+  return safe > 0n ? safe : 0n;
+}

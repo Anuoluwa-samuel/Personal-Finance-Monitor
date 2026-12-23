@@ -9,7 +9,7 @@ import {
   type UpdateBudgetInput,
 } from "@/validators/budget";
 import { idSchema } from "@/validators/transaction";
-import { budgetProgress, monthToFirstDay, type BudgetStatus } from "./domain/budget-rules";
+import { budgetProgress, monthToFirstDay, safeToSpendToday, type BudgetStatus } from "./domain/budget-rules";
 import { lastOfMonth } from "./domain/periods";
 import { DEFAULT_CURRENCY, decimalToMinor, minorToDecimal, parseAmount } from "./domain/money";
 import { isUniqueViolation } from "./categories";
@@ -143,6 +143,39 @@ export async function getActiveBudgetForMonth(userId: string, dayInMonth: string
     .where(and(eq(budget.userId, userId), eq(budget.month, month), isNull(budget.archivedAt)))
     .limit(1);
   return row ? (await assemble(userId, [row]))[0] : null;
+}
+
+export type SafeToSpend = {
+  budgetId: string;
+  today: string;
+  /** Left in the month. Negative when over. */
+  left: string;
+  /** Days left in the month, today included. */
+  daysLeft: number;
+  /** "categories" when the budget has no overall limit, so only its categories count. */
+  scope: "overall" | "categories";
+};
+
+/** Null when there is no budget for the month. */
+export async function getSafeToSpend(userId: string, today: string): Promise<SafeToSpend | null> {
+  const current = await getActiveBudgetForMonth(userId, today);
+  if (!current || (!current.overall && current.lines.length === 0)) return null;
+  const covered = current.overall ? null : current.lines.map((l) => l.categoryId);
+  const [spent] = await db
+    .select({ total: sql<string>`coalesce(sum(${t.amount}), 0)::text` })
+    .from(t)
+    .where(and(eq(t.userId, userId), eq(t.kind, "expense"), eq(t.transactionDate, today), covered ? inArray(t.categoryId, covered) : undefined));
+  const parts = current.overall ? [current.overall] : current.lines;
+  const sum = (pick: "limit" | "spent") => parts.reduce((total, p) => total + decimalToMinor(p[pick], cur), 0n);
+  const [limit, spentThisMonth] = [sum("limit"), sum("spent")];
+  const daysLeft = Number(lastOfMonth(today).slice(8)) - Number(today.slice(8)) + 1;
+  return {
+    budgetId: current.id,
+    today: minorToDecimal(safeToSpendToday(limit, spentThisMonth, decimalToMinor(spent.total, cur), daysLeft), cur),
+    left: minorToDecimal(limit - spentThisMonth, cur),
+    daysLeft,
+    scope: current.overall ? "overall" : "categories",
+  };
 }
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

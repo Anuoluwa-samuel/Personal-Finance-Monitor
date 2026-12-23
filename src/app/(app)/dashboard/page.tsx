@@ -3,7 +3,8 @@ import { buttonClass } from "@/components/ui/field";
 import { AppError } from "@/lib/errors";
 import { formatDay, formatMonth, formatShortDay, money } from "@/lib/format";
 import { getDashboard, type DashboardData } from "@/server/analytics";
-import { getActiveBudgetForMonth } from "@/server/budgets";
+import { getActiveBudgetForMonth, getSafeToSpend } from "@/server/budgets";
+import { SafeToSpendCard } from "@/components/dashboard/safe-to-spend";
 import { BudgetProgress } from "@/components/budgets/budget-progress";
 import { todayIn } from "@/server/domain/periods";
 import { formatMonthLong } from "@/lib/format";
@@ -41,6 +42,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const recent = await listTransactions(userId, { pageSize: 8 });
   const thisMonth = todayIn(data.timezone, new Date());
   const currentBudget = await getActiveBudgetForMonth(userId, thisMonth);
+  const safe = await getSafeToSpend(userId, thisMonth);
   await generateOccurrences({ userId });
   const waiting = await countPending(userId);
   const savings = await getSavingsSummary(userId, data.period.from, data.period.to);
@@ -70,6 +72,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           Showing <strong className="text-foreground">{period.label}</strong> ({formatDay(period.from)} to {formatDay(period.to)}, calendar days in {data.timezone}).
         </p>
       </header>
+
+      {hasAnyData ? <SafeToSpendCard safe={safe} currency={currency} /> : null}
 
       <PeriodFilter active={period.preset} from={period.from} to={period.to} />
       {notice ? <FormMessage kind="error">{notice} Showing this month instead.</FormMessage> : null}
