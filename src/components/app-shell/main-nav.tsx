@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, HandCoins, LayoutDashboard, Menu, PieChart, Repeat, Settings, Tags, Target, Wallet, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, HandCoins, LayoutDashboard, Menu, PieChart, Repeat, Settings, Tags, Target, Wallet, X, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; Icon: LucideIcon };
 
@@ -15,6 +15,7 @@ const PRIMARY: Item[] = [
 ];
 /** Behind the phone "Menu" button. */
 const SECONDARY: Item[] = [
+  { href: "/bills", label: "Upcoming", Icon: CalendarClock },
   { href: "/recurring", label: "Recurring", Icon: Repeat },
   { href: "/accounts", label: "Accounts", Icon: Wallet },
   { href: "/debts", label: "Debts", Icon: HandCoins },
