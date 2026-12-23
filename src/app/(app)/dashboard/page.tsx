@@ -75,7 +75,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
         <p className="text-muted">
-          Showing <strong className="text-foreground">{period.label}</strong> ({formatDay(period.from)} to {formatDay(period.to)}, calendar days in {data.timezone}).
+          Showing <strong className="text-foreground">{period.label}</strong> ({formatDay(period.from)} to {formatDay(period.to)}, calendar days in {data.timezone}).{" "}
+          <Link href="/report" className="underline">Monthly report</Link>
         </p>
       </header>
 
