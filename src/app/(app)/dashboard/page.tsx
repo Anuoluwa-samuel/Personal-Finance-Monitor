@@ -49,6 +49,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const safe = await getSafeToSpend(userId, thisMonth);
   const habits = await getHabits(userId, thisMonth);
   const insightList = await getInsights(userId, thisMonth, data.currency);
+  const budgetWarnings = [
+    ...(currentBudget?.overall && currentBudget.overall.status !== "ok" ? [`overall (${currentBudget.overall.percent}%)`] : []),
+    ...(currentBudget?.lines.filter((l) => l.status !== "ok").map((l) => `${l.categoryName} (${l.percent}%)`) ?? []),
+  ];
   await generateOccurrences({ userId });
   const waiting = await countPending(userId);
   const savings = await getSavingsSummary(userId, data.period.from, data.period.to);
@@ -85,6 +89,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <SafeToSpendCard safe={safe} currency={currency} />
           <HabitsCard habits={habits} />
         </div>
+      ) : null}
+
+      {budgetWarnings.length ? (
+        <p role="status" className="rounded-lg border border-border bg-highlight px-4 py-3 text-sm text-highlight-foreground">
+          Close to or over budget this month: {budgetWarnings.join(", ")}.{" "}
+          <Link href={`/budgets/${currentBudget!.id}`} className="underline">View budget</Link>
+        </p>
       ) : null}
 
       <InsightsCard items={insightList} />
