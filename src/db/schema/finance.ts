@@ -56,8 +56,7 @@ export const category = pgTable(
 /**
  * A place money is kept (cash, a bank account, a wallet). Optional: transactions without an account still count
  * towards the overall recorded balance. Archived accounts keep their history. (The auth library owns a table
- * called "account", hence the name.) Transfers between accounts are NOT implemented; when they are, they must be
- * a separate kind so they never count as income or expense.
+ * called "account", hence the name.) Money moved between accounts is in money_transfer, never in transactions.
  */
 export const moneyAccount = pgTable(
   "money_account",
@@ -368,3 +367,30 @@ export const appRateLimit = pgTable("app_rate_limit", {
   windowStart: bigint("window_start", { mode: "number" }).notNull(),
   count: integer("count").notNull(),
 });
+
+/** Money moved between two of a person's own accounts. Kept apart from transactions so it is never income or expense. */
+export const moneyTransfer = pgTable(
+  "money_transfer",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    fromAccountId: uuid("from_account_id").notNull(),
+    toAccountId: uuid("to_account_id").notNull(),
+    amount: numeric("amount", { precision: 18, scale: 4 }).notNull(),
+    transferDate: date("transfer_date", { mode: "string" }).notNull(),
+    note: varchar("note", { length: 200 }),
+    idempotencyKey: varchar("idempotency_key", { length: 64 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    // Both accounts must belong to the person the transfer belongs to.
+    foreignKey({ columns: [t.fromAccountId, t.userId], foreignColumns: [moneyAccount.id, moneyAccount.userId], name: "money_transfer_from_owner_fk" }).onDelete("no action"),
+    foreignKey({ columns: [t.toAccountId, t.userId], foreignColumns: [moneyAccount.id, moneyAccount.userId], name: "money_transfer_to_owner_fk" }).onDelete("no action"),
+    check("money_transfer_accounts_differ", sql`${t.fromAccountId} <> ${t.toAccountId}`),
+    check("money_transfer_amount_range", sql`${t.amount} > 0 and ${t.amount} < 1000000000000`),
+    uniqueIndex("money_transfer_user_idem_uq").on(t.userId, t.idempotencyKey),
+    index("money_transfer_user_date_idx").on(t.userId, t.transferDate.desc()),
+  ],
+);

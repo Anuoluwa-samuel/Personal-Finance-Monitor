@@ -13,7 +13,8 @@ import { isUniqueViolation } from "./categories";
 import { DEFAULT_CURRENCY, decimalToMinor, minorToDecimal, parseAmountOrZero } from "./domain/money";
 
 /**
- * Account balance = opening balance + income - expenses recorded against the account (all time). Transactions with
+ * Account balance = opening balance + income - expenses recorded against the account, plus transfers in and less
+ * transfers out (all time). Transactions with
  * no account are not part of any account's balance but still count in the overall recorded balance. Archived accounts
  * keep their history and still count towards the overall balance. Max 20 accounts per user.
  */
@@ -24,7 +25,7 @@ export type AccountDTO = {
   id: string;
   name: string;
   openingBalance: string;
-  /** Opening balance + recorded income - recorded expenses for this account. May be negative. */
+  /** Opening balance + recorded income - recorded expenses, plus money moved in and less money moved out. May be negative. */
   balance: string;
   archived: boolean;
   transactionCount: number;
@@ -36,16 +37,17 @@ export async function listAccounts(userId: string): Promise<AccountDTO[]> {
   // Written out in full: Drizzle drops table prefixes in single-table selects, which would break the subqueries.
   const net = sql<string>`(select coalesce(sum(case when t.kind = 'income' then t.amount else -t.amount end), 0) from transactions t where t.account_id = "money_account"."id" and t.user_id = "money_account"."user_id")`;
   const n = sql<number>`(select count(*)::int from transactions t where t.account_id = "money_account"."id" and t.user_id = "money_account"."user_id")`;
+  const moved = sql<string>`(select coalesce(sum(case when m.to_account_id = "money_account"."id" then m.amount else -m.amount end), 0) from money_transfer m where m.user_id = "money_account"."user_id" and "money_account"."id" in (m.from_account_id, m.to_account_id))`;
   const rows = await db
-    .select({ a: moneyAccount, net, n })
+    .select({ a: moneyAccount, net, n, moved })
     .from(moneyAccount)
     .where(eq(moneyAccount.userId, userId))
     .orderBy(asc(moneyAccount.name));
-  return rows.map(({ a, net, n }) => ({
+  return rows.map(({ a, net, n, moved }) => ({
     id: a.id,
     name: a.name,
     openingBalance: minorToDecimal(decimalToMinor(a.openingBalance, cur), cur),
-    balance: minorToDecimal(decimalToMinor(a.openingBalance, cur) + decimalToMinor(net, cur), cur),
+    balance: minorToDecimal(decimalToMinor(a.openingBalance, cur) + decimalToMinor(net, cur) + decimalToMinor(moved, cur), cur),
     archived: a.archivedAt !== null,
     transactionCount: n,
   }));

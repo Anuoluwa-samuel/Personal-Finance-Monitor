@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AccountForm } from "@/components/accounts/account-form";
+import { Transfers } from "@/components/accounts/transfers";
 import { secondaryButtonClass } from "@/components/ui/field";
 import { money } from "@/lib/format";
 import { Badge, cardClass, EmptyState, PageHeader } from "@/components/ui/page";
@@ -16,7 +17,7 @@ export default async function AccountsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Accounts"
-        description="Optional. Use accounts to see how much each wallet or bank account holds according to what you recorded. A balance here is opening balance + income − expenses recorded against the account; it is not read from your bank and may differ from it. Moving money between your own accounts is not supported yet, so record it as nothing rather than as income and expense."
+        description="Optional. Use accounts to see how much each wallet or bank account holds according to what you recorded. A balance here is opening balance + income − expenses recorded against the account, adjusted for money you moved; it is not read from your bank and may differ from it."
       />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -51,6 +52,8 @@ export default async function AccountsPage() {
           <AccountForm action={createAccountAction} initial={{ name: "", openingBalance: "" }} submitLabel="Add account" />
         </section>
       </div>
+
+      <Transfers userId={userId} accounts={accounts.filter((a) => !a.archived)} />
     </div>
   );
 }
